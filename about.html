@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>About — InvoOrbit Local Invoice Generator</title>
+<meta name="description" content="About InvoOrbit: a free, 100% browser-local invoice, quote, receipt and purchase order generator with country tax formats and vector PDF export." />
+<link rel="canonical" href="https://runlocaltools.com/InvoOrbit/about.html" />
+<link rel="alternate" hreflang="en" href="https://runlocaltools.com/InvoOrbit/about.html" />
+<link rel="alternate" hreflang="x-default" href="https://runlocaltools.com/InvoOrbit/about.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="InvoOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="About InvoOrbit" />
+<meta property="og:description" content="A free local invoice, quote, receipt and purchase order generator that never uploads your client data." />
+<meta property="og:url" content="https://runlocaltools.com/InvoOrbit/about.html" />
+<meta property="og:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="InvoOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06101c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg></span>
+      <span>Invo<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a><a href="index.html#why">Why InvoOrbit</a><a href="index.html#presets">Tax formats</a><a href="index.html#pro">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Create a document</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="container-narrow">
+    <h1>About InvoOrbit</h1>
+    <p class="doc-lead">InvoOrbit is a free invoice, quote, receipt and purchase order generator that runs entirely inside your browser — part of the <a href="https://runlocaltools.com/">RunLocalTools</a> family of private, no-upload tools.</p>
+
+    <div class="card" style="margin-top:24px;">
+      <strong>Why we built it:</strong> popular invoicing apps limit free accounts to three invoices a month, require an account, and upload client names, addresses and rates to the cloud. A simple invoice should not cost a subscription or leak your client data.
+    </div>
+
+    <h2>What it does</h2>
+    <ul>
+      <li><strong>Four linked documents</strong> — invoice, quote, receipt and purchase order, with one-click quote → invoice and invoice → receipt conversion.</li>
+      <li><strong>Automatic totals</strong> — line items, quantity, unit price, percentage or fixed discount, tax rate, amount paid and balance due.</li>
+      <li><strong>Country tax formats</strong> — Global, South Korea (공급가액 · 부가세 10% · 사업자등록번호), Japan (適格請求書 · 登録番号 · 消費税 10%) and European Union (VAT · reverse charge).</li>
+      <li><strong>Your branding</strong> — local logo upload, six accent colors plus a custom color picker, your own document number, dates and payment instructions.</li>
+      <li><strong>Clean vector PDF</strong> — A4 document built with pdf-lib on your device. No watermark, no InvoOrbit branding, no server.</li>
+      <li><strong>Local backup</strong> — save the whole document as a JSON file and restore it any time.</li>
+      <li><strong>Five languages</strong> — English, 한국어, 日本語, Español and Deutsch.</li>
+    </ul>
+
+    <h2>How it stays private</h2>
+    <p>There is no backend. All text, numbers, logos and fonts are processed in the tab you have open. PDFs are generated with pdf-lib and Korean/Japanese text is embedded using open-licensed fonts (NanumGothic and M PLUS 1p) served from this site itself. There are no cookies, no localStorage and no third-party scripts.</p>
+
+    <h2>Honest limits</h2>
+    <ul>
+      <li>InvoOrbit creates the PDF file — it does not send email or collect online payments. Use your own payment details and send the PDF however you like.</li>
+      <li>Tax wording and rates are presets for convenience, not tax or legal advice. Verify what your jurisdiction requires before issuing a document.</li>
+      <li>Your work is not saved automatically. Use <strong>Save JSON</strong> before closing the tab if you want to keep it.</li>
+    </ul>
+
+    <h2>Open-source components</h2>
+    <p>Built with <a href="https://github.com/Hopding/pdf-lib">pdf-lib</a> (MIT), <a href="https://github.com/Hopding/fontkit">@pdf-lib/fontkit</a> (MIT), <a href="https://fonts.google.com/specimen/Nanum+Gothic">NanumGothic</a> (SIL OFL 1.1) and <a href="https://fonts.google.com/specimen/M+PLUS+1p">M PLUS 1p</a> (SIL OFL 1.1). Full notices are in <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>.</p>
+
+    <p style="margin-top:26px;"><a class="btn-primary" href="index.html#tool">Create a document</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div><strong>InvoOrbit</strong> · Free local invoice, quote, receipt &amp; purchase order generator — 100% in your browser.</div>
+      <div class="footer-links"><a href="index.html#tool">Create a document</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://runlocaltools.com/">RunLocalTools</a></div>
+    </div>
+  </div>
+</footer>
+<script>
+  (function(){
+    var t = document.getElementById('navToggle'), n = document.getElementById('siteNav');
+    if (t && n) t.addEventListener('click', function(){ var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  })();
+</script>
+</body>
+</html>

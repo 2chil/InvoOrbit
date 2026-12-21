@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FAQ — InvoOrbit Local Invoice, Quote, Receipt &amp; PO Generator</title>
+<meta name="description" content="Answers about InvoOrbit: is it free, are invoices uploaded, how Korean and Japanese tax formats work, quote-to-invoice conversion, tax accuracy and what InvoOrbit Pro will include." />
+<link rel="canonical" href="https://runlocaltools.com/InvoOrbit/faq.html" />
+<link rel="alternate" hreflang="en" href="https://runlocaltools.com/InvoOrbit/faq.html" />
+<link rel="alternate" hreflang="x-default" href="https://runlocaltools.com/InvoOrbit/faq.html" />
+<meta name="robots" content="index, follow" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="InvoOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="InvoOrbit FAQ — Free, Private Invoice Generator" />
+<meta property="og:description" content="How InvoOrbit works, why nothing is uploaded, and how country tax formats work." />
+<meta property="og:url" content="https://runlocaltools.com/InvoOrbit/faq.html" />
+<meta property="og:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {"@type":"Question","name":"Is InvoOrbit really free and without a watermark?","acceptedAnswer":{"@type":"Answer","text":"Yes. Creating and downloading invoices, quotes, receipts and purchase orders is free and unlimited. The PDF contains no watermark and no InvoOrbit branding — only your own business details."}},
+    {"@type":"Question","name":"Are my invoices uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint, no analytics script and no request carries your document data."}},
+    {"@type":"Question","name":"Does InvoOrbit support Korean and Japanese tax formats?","acceptedAnswer":{"@type":"Answer","text":"Yes. The South Korea preset uses 공급가액, 부가세 10% and 합계금액 with a 사업자등록번호 field and 대표자 on the supplier block. The Japan preset produces a 適格請求書 style 請求書 with 登録番号 (T + 13 digits), 小計, 消費税 and 合計. An EU VAT preset with a VAT number field and a reverse-charge note is also included."}},
+    {"@type":"Question","name":"Can I convert a quote into an invoice?","acceptedAnswer":{"@type":"Answer","text":"Yes. While editing a quote, press ‘Convert quote → invoice’. InvoOrbit keeps the client, items and totals, references the quote number, updates the dates and increments the document number for the new invoice. You can also turn a paid invoice into a receipt in one click."}},
+    {"@type":"Question","name":"Which currencies work?","acceptedAnswer":{"@type":"Answer","text":"InvoOrbit supports 16 common currencies including USD, EUR, GBP, JPY, KRW, CAD, AUD, INR, CNY, CHF and more. Selecting a country preset sets a sensible default currency and tax rate that you can still change."}},
+    {"@type":"Question","name":"Is the tax calculation official tax advice?","acceptedAnswer":{"@type":"Answer","text":"No. Tax lines and wording are provided for convenience only. Rates, registration numbers and required fields vary by country and situation, so check them with your accountant or tax authority before issuing a document."}},
+    {"@type":"Question","name":"Can I back up my document?","acceptedAnswer":{"@type":"Answer","text":"Yes. Save JSON downloads the whole document (business, client, items, tax, notes, theme and logo) as a local file, and Load JSON restores it later — on this or another device. Nothing is stored on a server or in cookies."}},
+    {"@type":"Question","name":"What will InvoOrbit Pro include?","acceptedAnswer":{"@type":"Answer","text":"Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited."}},
+    {"@type":"Question","name":"Does InvoOrbit send invoices or collect payments?","acceptedAnswer":{"@type":"Answer","text":"No. InvoOrbit creates the PDF document you send or print yourself. Sending email and online payment require a server; your invoice includes your own payment instructions and bank details so clients can pay you directly."}}
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="InvoOrbit home">
+      <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#06101c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg></span>
+      <span>Invo<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="index.html#how">How it works</a><a href="index.html#why">Why InvoOrbit</a><a href="index.html#presets">Tax formats</a><a href="index.html#pro">Pro</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="index.html#tool" class="nav-cta">Create a document</a>
+    </nav>
+  </div>
+</header>
+
+<main class="doc">
+  <div class="container-narrow">
+    <h1>Frequently asked questions</h1>
+    <p class="doc-lead">Everything about InvoOrbit — free local invoicing, privacy, country tax formats and Pro.</p>
+
+    <div class="doc-faq" style="margin-top:28px;">
+      <details open>
+        <summary>Is InvoOrbit really free and without a watermark?</summary>
+        <p>Yes. Creating and downloading invoices, quotes, receipts and purchase orders is free and unlimited. The PDF contains no watermark and no InvoOrbit branding — only your own business details, logo and colors.</p>
+      </details>
+      <details>
+        <summary>Are my invoices uploaded to a server?</summary>
+        <p>No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint, no analytics script and no request carries your document data. You can confirm this in your browser’s Network tab — the page only loads its own static files.</p>
+      </details>
+      <details>
+        <summary>Does InvoOrbit support Korean and Japanese tax formats?</summary>
+        <p>Yes. The South Korea preset uses 공급가액, 부가세 10% and 합계금액 with a 사업자등록번호 field and 대표자 on the supplier block. The Japan preset produces a 適格請求書 style 請求書 with 登録番号 (T + 13 digits), 小計, 消費税 and 合計. An EU VAT preset with a VAT number field and a reverse-charge note is also included. Each preset is convenience wording — check the fields your local tax rules require.</p>
+      </details>
+      <details>
+        <summary>Can I convert a quote into an invoice?</summary>
+        <p>Yes. While editing a quote, press <strong>Convert quote → invoice</strong>. InvoOrbit keeps the client, items and totals, references the quote number, updates the dates and increments the document number for the new invoice. You can also turn a paid invoice into a receipt in one click.</p>
+      </details>
+      <details>
+        <summary>Which currencies work?</summary>
+        <p>InvoOrbit supports 16 common currencies including USD, EUR, GBP, JPY, KRW, CAD, AUD, INR, CNY and CHF. Selecting a country preset sets a sensible default currency and tax rate that you can still change.</p>
+      </details>
+      <details>
+        <summary>Is the tax calculation official tax advice?</summary>
+        <p>No. Tax lines and wording are provided for convenience only. Rates, registration numbers and required fields vary by country and situation, so check them with your accountant or tax authority before issuing a document.</p>
+      </details>
+      <details>
+        <summary>Can I back up my document?</summary>
+        <p>Yes. <strong>Save JSON</strong> downloads the whole document (business, client, items, tax, notes, theme and logo) as a local file, and <strong>Load JSON</strong> restores it later — on this or another device. Nothing is stored on a server or in cookies.</p>
+      </details>
+      <details>
+        <summary>What will InvoOrbit Pro include?</summary>
+        <p>Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited.</p>
+      </details>
+      <details>
+        <summary>Does InvoOrbit send invoices or collect payments?</summary>
+        <p>No. InvoOrbit creates the PDF document you send or print yourself. Sending email and online payment require a server; your invoice includes your own payment instructions and bank details so clients can pay you directly.</p>
+      </details>
+    </div>
+
+    <p style="margin-top:26px;"><a class="btn-primary" href="index.html#tool">Create a document</a></p>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div><strong>InvoOrbit</strong> · Free local invoice, quote, receipt &amp; purchase order generator — 100% in your browser.</div>
+      <div class="footer-links"><a href="index.html#tool">Create a document</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://runlocaltools.com/">RunLocalTools</a></div>
+    </div>
+  </div>
+</footer>
+<script>
+  (function(){
+    var t = document.getElementById('navToggle'), n = document.getElementById('siteNav');
+    if (t && n) t.addEventListener('click', function(){ var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); });
+  })();
+</script>
+</body>
+</html>

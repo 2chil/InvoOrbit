@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>InvoOrbit — Free Local Invoice, Quote, Receipt &amp; Purchase Order Generator (No Upload, No Watermark)</title>
+<meta name="description" content="Create an invoice, quote, receipt or purchase order in your browser and download a clean vector PDF. Korean, Japanese and EU VAT tax formats, live totals, logo and color theme. 100% local — no upload, no sign-up, no watermark." />
+<link rel="canonical" href="https://runlocaltools.com/InvoOrbit/" />
+<link rel="alternate" hreflang="en" href="https://runlocaltools.com/InvoOrbit/" />
+<link rel="alternate" hreflang="x-default" href="https://runlocaltools.com/InvoOrbit/" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#070b16" />
+<meta property="og:site_name" content="InvoOrbit" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="InvoOrbit — Free Local Invoice, Quote, Receipt &amp; PO Generator" />
+<meta property="og:description" content="Invoice, quote, receipt & purchase order generator that runs 100% in your browser. Country tax formats, vector PDF, no upload, no watermark." />
+<meta property="og:url" content="https://runlocaltools.com/InvoOrbit/" />
+<meta property="og:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="InvoOrbit — local invoice, quote, receipt and purchase order generator" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="InvoOrbit — Free Local Invoice, Quote, Receipt &amp; PO Generator" />
+<meta name="twitter:description" content="Invoice, quote, receipt & purchase order generator that runs 100% in your browser. No upload, no watermark." />
+<meta name="twitter:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+<link rel="stylesheet" href="assets/style.css" />
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://runlocaltools.com/InvoOrbit/#website",
+      "name": "InvoOrbit",
+      "url": "https://runlocaltools.com/InvoOrbit/",
+      "description": "Free in-browser invoice, quote, receipt and purchase order generator — nothing is uploaded."
+    },
+    {
+      "@type": "WebApplication",
+      "name": "InvoOrbit — Local Invoice, Quote, Receipt & Purchase Order Generator",
+      "url": "https://runlocaltools.com/InvoOrbit/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any (web browser)",
+      "browserRequirements": "Modern browser with JavaScript and Canvas (Chrome, Edge, Firefox, Safari)",
+      "offers": [
+        { "@type": "Offer", "price": "0", "priceCurrency": "USD", "name": "Free" }
+      ],
+      "featureList": [
+        "Invoice, quote, receipt and purchase order documents with one-click quote-to-invoice conversion",
+        "Automatic line item, quantity, unit price, discount and tax calculations",
+        "Country tax format presets: Global, South Korea (공급가액 · 부가세 10% · 사업자등록번호), Japan (適格請求書 · 登録番号 · 消費税), EU VAT with reverse charge",
+        "Local logo upload, accent color theme, unique document number, dates and payment instructions",
+        "Real-time A4 preview and clean vector PDF download with pdf-lib — no watermark, no branding",
+        "JSON local backup and restore",
+        "Five-language interface (English, Korean, Japanese, Spanish, German)",
+        "100% browser-local processing: no upload, no account, no server storage"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://runlocaltools.com/InvoOrbit/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is InvoOrbit really free and without a watermark?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Creating and downloading invoices, quotes, receipts and purchase orders is free and unlimited. The PDF contains no watermark and no InvoOrbit branding — only your own business details." }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my invoices uploaded anywhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint and no request carries your document data." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does InvoOrbit support Korean and Japanese tax formats?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. The South Korea preset uses 공급가액, 부가세 10% and 합계금액 with a 사업자등록번호 field, and the Japan preset produces a 適格請求書 style 請求書 with 登録番号, 小計, 消費税 and 合計. An EU VAT preset with a reverse-charge note is also included." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I convert a quote into an invoice?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. While editing a quote, press ‘Convert quote → invoice’. InvoOrbit keeps the client, items and totals, references the quote number, updates the dates and increments the document number for the new invoice." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the tax calculation official tax advice?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Tax lines and wording are provided for convenience only. Rates and required fields vary by country and situation, so check them with your accountant or tax authority before issuing a document." }
+        },
+        {
+          "@type": "Question",
+          "name": "What will InvoOrbit Pro include?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited." }
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html" aria-label="InvoOrbit home">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#06101c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/></svg>
+      </span>
+      <span>Invo<em>Orbit</em></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <nav class="site-nav" id="siteNav" aria-label="Main">
+      <a href="#how" data-i18n="nav_how">How it works</a>
+      <a href="#why" data-i18n="nav_why">Why InvoOrbit</a>
+      <a href="#presets" data-i18n="nav_presets">Tax formats</a>
+      <a href="#pro" data-i18n="nav_pro">Pro</a>
+      <a href="faq.html" data-i18n="nav_faq">FAQ</a>
+      <a href="about.html" data-i18n="nav_about">About</a>
+      <a href="privacy.html" data-i18n="nav_privacy">Privacy</a>
+      <a href="#tool" class="nav-cta" data-i18n="nav_cta">Create a document</a>
+    </nav>
+    <div class="header-tools">
+      <select class="lang-select" id="langSelect" data-i18n-aria="lang_label" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ko">한국어</option>
+        <option value="ja">日本語</option>
+        <option value="es">Español</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container">
+      <span class="eyebrow"><span class="dot"></span><span data-i18n="hero_eyebrow">100% In-Browser Invoice, Quote, Receipt &amp; PO Generator · Nothing is uploaded</span></span>
+      <h1 data-i18n-html="hero_h1">Make an <span class="grad">invoice, quote, receipt or PO</span> in seconds</h1>
+      <p class="lead" data-i18n="hero_lead">Switch between invoice, estimate, receipt and purchase order, apply country tax formats (Korea, Japan, EU VAT), and download a clean vector PDF — free, with no sign-up and no watermark. Everything runs on your device.</p>
+      <div class="trust-row" aria-label="Highlights">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_no_upload">No uploads</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_on_device">100% on-device</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_no_watermark">No watermark</span></span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-i18n="chip_free">Free &amp; unlimited</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool-section" id="tool">
+    <div class="container">
+      <div class="tool-shell" id="toolShell">
+        <div class="builder-toolbar">
+          <div class="doc-types" role="group" aria-label="Document type">
+            <button type="button" class="doc-type-btn" data-doctype="invoice" aria-pressed="true" data-i18n="doc_invoice">Invoice</button>
+            <button type="button" class="doc-type-btn" data-doctype="quote" aria-pressed="false" data-i18n="doc_quote">Quote</button>
+            <button type="button" class="doc-type-btn" data-doctype="receipt" aria-pressed="false" data-i18n="doc_receipt">Receipt</button>
+            <button type="button" class="doc-type-btn" data-doctype="po" aria-pressed="false" data-i18n="doc_po">Purchase Order</button>
+          </div>
+          <div class="builder-actions">
+            <button type="button" class="btn-secondary btn-sm" id="convertQuoteBtn" data-i18n="convert_quote_btn" hidden>Convert quote → invoice</button>
+            <button type="button" class="btn-secondary btn-sm" id="convertReceiptBtn" data-i18n="convert_receipt_btn" hidden>Create receipt</button>
+            <button type="button" class="btn-secondary btn-sm" id="sampleBtn" data-i18n="ws_sample">Load sample</button>
+            <button type="button" class="btn-ghost btn-sm" id="clearBtn" data-i18n="ws_clear">Clear</button>
+            <button type="button" class="btn-primary btn-sm" id="downloadBtn" data-i18n="ws_download">Download PDF</button>
+          </div>
+        </div>
+
+        <div class="mobile-tabs" role="tablist">
+          <button type="button" class="mobile-tab active" id="tabEdit" aria-pressed="true" data-i18n="ws_edit">Edit</button>
+          <button type="button" class="mobile-tab" id="tabPreview" aria-pressed="false" data-i18n="ws_preview">Preview</button>
+        </div>
+
+        <div class="workspace" id="workspace" data-tab="edit">
+          <div class="form-panel" id="formPanel">
+
+            <section class="panel-block">
+              <h2 data-i18n="sec_document">Document</h2>
+              <div class="grid-2">
+                <label>
+                  <span data-i18n="preset_label">Country tax format</span>
+                  <select id="presetSelect">
+                    <option value="global" data-i18n="preset_global">Global — general</option>
+                    <option value="kr" data-i18n="preset_kr">South Korea — 공급가액 · 부가세 10% · 사업자등록번호</option>
+                    <option value="jp" data-i18n="preset_jp">Japan — 適格請求書 · 登録番号 · 消費税 10%</option>
+                    <option value="eu" data-i18n="preset_eu">European Union — VAT &amp; reverse charge</option>
+                  </select>
+                </label>
+                <label>
+                  <span data-i18n="currency_label">Currency</span>
+                  <select id="currencySelect"></select>
+                </label>
+                <label>
+                  <span id="numberLabel">Invoice No.</span>
+                  <span class="inline-2" style="grid-template-columns: minmax(0,1fr) auto;">
+                    <input id="numberInput" type="text" autocomplete="off" />
+                    <button type="button" class="btn-secondary btn-sm" id="regenNumberBtn" title="Next number">↻</button>
+                  </span>
+                </label>
+                <label>
+                  <span id="issueDateLabel">Issue date</span>
+                  <input id="issueDateInput" type="date" />
+                </label>
+                <label id="dueDateWrap">
+                  <span id="dueDateLabel">Due date</span>
+                  <input id="dueDateInput" type="date" />
+                </label>
+                <label id="payMethodWrap" hidden>
+                  <span id="payMethodLabel">Payment method</span>
+                  <input id="paymentMethodInput" type="text" data-i18n-placeholder="payment_method_ph" placeholder="Bank transfer, card, cash…" />
+                </label>
+                <label>
+                  <span id="refLabel">Reference / PO</span>
+                  <input id="refInput" type="text" autocomplete="off" />
+                </label>
+              </div>
+              <p class="small" style="margin:8px 0 0;" data-i18n="preset_hint">Selecting a format switches the document wording, default tax rate and currency.</p>
+              <div class="theme-row">
+                <span data-i18n="theme_label">Accent color</span>
+                <div class="swatches" id="swatches" role="group" aria-label="Accent color presets">
+                  <button type="button" class="swatch" data-color="#2563eb" style="background:#2563eb" aria-label="#2563eb" aria-pressed="false"></button>
+                  <button type="button" class="swatch" data-color="#0f766e" style="background:#0f766e" aria-label="#0f766e" aria-pressed="false"></button>
+                  <button type="button" class="swatch" data-color="#7c3aed" style="background:#7c3aed" aria-label="#7c3aed" aria-pressed="false"></button>
+                  <button type="button" class="swatch" data-color="#be123c" style="background:#be123c" aria-label="#be123c" aria-pressed="false"></button>
+                  <button type="button" class="swatch" data-color="#b45309" style="background:#b45309" aria-label="#b45309" aria-pressed="false"></button>
+                  <button type="button" class="swatch" data-color="#334155" style="background:#334155" aria-label="#334155" aria-pressed="false"></button>
+                </div>
+                <input type="color" id="themeColorInput" value="#2563eb" aria-label="Accent color" />
+              </div>
+              <div class="logo-row">
+                <span data-i18n="logo_label">Logo</span>
+                <input type="file" id="logoInput" accept="image/png,image/jpeg,image/webp" hidden />
+                <button type="button" class="btn-secondary btn-sm" id="logoChooseBtn" data-i18n="logo_choose">Upload logo</button>
+                <button type="button" class="btn-ghost btn-sm" id="logoRemoveBtn" data-i18n="logo_remove" hidden>Remove</button>
+                <span class="small" id="logoName" data-i18n="logo_none">No logo</span>
+              </div>
+            </section>
+
+            <section class="panel-block">
+              <h2 data-i18n="from_label">Your business (from)</h2>
+              <div class="grid-2">
+                <label class="full"><span data-i18n="f_name">Business name</span><input id="bizName" type="text" autocomplete="organization" /></label>
+                <label><span id="bizRepLabel">Representative / CEO</span><input id="bizRep" type="text" /></label>
+                <label><span id="bizRegLabel">Tax ID / VAT No.</span><input id="bizReg" type="text" /></label>
+                <label><span data-i18n="f_email">Email</span><input id="bizEmail" type="email" /></label>
+                <label><span data-i18n="f_phone">Phone</span><input id="bizPhone" type="tel" /></label>
+                <label class="full"><span data-i18n="f_address">Address</span><input id="bizAddress" type="text" /></label>
+                <label class="full"><span data-i18n="f_website">Website</span><input id="bizWebsite" type="text" /></label>
+              </div>
+            </section>
+
+            <section class="panel-block">
+              <h2 id="clientHeading">Bill to</h2>
+              <div class="grid-2">
+                <label class="full"><span id="clientNameLabel">Client name</span><input id="clientName" type="text" autocomplete="off" /></label>
+                <label><span data-i18n="c_contact">Contact person</span><input id="clientContact" type="text" /></label>
+                <label><span id="clientRegLabel">Tax ID / VAT No.</span><input id="clientReg" type="text" /></label>
+                <label><span data-i18n="c_email">Email</span><input id="clientEmail" type="email" /></label>
+                <label><span data-i18n="c_phone">Phone</span><input id="clientPhone" type="tel" /></label>
+                <label class="full"><span data-i18n="c_address">Address</span><input id="clientAddress" type="text" /></label>
+              </div>
+            </section>
+
+            <section class="panel-block">
+              <div class="block-head">
+                <h2 data-i18n="items_title">Line items</h2>
+                <button type="button" class="btn-secondary btn-sm" id="addItemBtn" data-i18n="add_item">+ Add item</button>
+              </div>
+              <div class="item-head" aria-hidden="true">
+                <span data-i18n="col_desc">Description</span>
+                <span data-i18n="col_qty">Qty</span>
+                <span data-i18n="col_unit">Unit price</span>
+                <span data-i18n="col_amount">Amount</span>
+                <span></span>
+              </div>
+              <div id="itemsList"></div>
+            </section>
+
+            <section class="panel-block">
+              <h2 data-i18n="disc_tax_title">Discount &amp; tax</h2>
+              <div class="grid-2">
+                <label>
+                  <span data-i18n="discount_label">Discount</span>
+                  <div class="inline-2">
+                    <select id="discountMode">
+                      <option value="none" data-i18n="discount_none">None</option>
+                      <option value="percent" data-i18n="discount_percent">Percent (%)</option>
+                      <option value="amount" data-i18n="discount_amount">Fixed amount</option>
+                    </select>
+                    <input id="discountValue" type="number" min="0" step="any" value="0" data-i18n-placeholder="discount_value_ph" placeholder="0" />
+                  </div>
+                </label>
+                <label>
+                  <span id="taxRateLabel">Tax rate (%)</span>
+                  <input id="taxRateInput" type="number" min="0" max="100" step="0.01" value="10" />
+                </label>
+                <label class="full check-row" id="reverseChargeRow" hidden>
+                  <input type="checkbox" id="reverseChargeInput" />
+                  <span data-i18n="reverse_charge">Reverse charge — VAT to be accounted for by the recipient (EU B2B)</span>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel-block">
+              <h2 data-i18n="payment_notes_title">Payment &amp; notes</h2>
+              <div class="grid-2">
+                <label id="paidWrap">
+                  <span data-i18n="paid_label">Amount already paid</span>
+                  <input id="paidInput" type="number" min="0" step="any" value="0" />
+                </label>
+                <label class="full">
+                  <span data-i18n="payment_label">Payment instructions</span>
+                  <textarea id="paymentInput" rows="2" data-i18n-placeholder="payment_ph" placeholder="Bank name, account number, IBAN, payment link…"></textarea>
+                </label>
+                <label class="full">
+                  <span data-i18n="notes_label">Notes</span>
+                  <textarea id="notesInput" rows="2" data-i18n-placeholder="notes_ph" placeholder="Payment terms, thank-you note, extra details…"></textarea>
+                </label>
+              </div>
+            </section>
+
+            <section class="panel-block">
+              <div class="block-head">
+                <h2 data-i18n="backup_title">Local backup (JSON)</h2>
+                <div class="inline-actions">
+                  <button type="button" class="btn-secondary btn-sm" id="jsonExportBtn" data-i18n="ws_export_json">Save JSON</button>
+                  <input type="file" id="jsonInput" accept="application/json,.json" hidden />
+                  <button type="button" class="btn-secondary btn-sm" id="jsonImportBtn" data-i18n="ws_import_json">Load JSON</button>
+                </div>
+              </div>
+              <p class="small" style="margin:4px 0 4px;" data-i18n="backup_hint">Downloads your current document as a JSON file, or restores one you saved earlier. Nothing is stored on a server.</p>
+            </section>
+          </div>
+
+          <aside class="preview-panel" id="previewPanel">
+            <div class="preview-head">
+              <span data-i18n="preview_title">Live preview</span>
+              <span class="small" data-i18n="preview_hint">A4 · vector PDF · no watermark</span>
+            </div>
+            <div class="paper-scroll">
+              <div class="paper" id="docPreview" aria-live="polite"></div>
+            </div>
+            <button type="button" class="btn-primary preview-download" id="downloadBtnBottom" data-i18n="ws_download">Download PDF</button>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="how">
+    <div class="container">
+      <p class="section-kicker" data-i18n="how_kicker">How it works</p>
+      <h2 class="section-title" data-i18n="how_title">From blank page to a polished PDF in three steps</h2>
+      <p class="section-lead" data-i18n="how_lead">No account, no upload, no watermark. Your figures are calculated and rendered entirely inside this browser tab.</p>
+      <div class="cards">
+        <div class="card">
+          <span class="step-num">1</span>
+          <h3 data-i18n="how1_t">Pick the document &amp; country format</h3>
+          <p data-i18n="how1_d">Invoice, quote, receipt or purchase order — and a tax format for Korea, Japan, the EU or global use. Labels, rate and currency adapt automatically.</p>
+        </div>
+        <div class="card">
+          <span class="step-num">2</span>
+          <h3 data-i18n="how2_t">Fill in items &amp; totals</h3>
+          <p data-i18n="how2_d">Line items, quantities, unit prices, discount and tax update live. Convert a quote to an invoice — or an invoice to a receipt — with one click.</p>
+        </div>
+        <div class="card">
+          <span class="step-num">3</span>
+          <h3 data-i18n="how3_t">Download the vector PDF</h3>
+          <p data-i18n="how3_d">Clean A4 output with your logo, color theme and payment details. No watermark, no branding, no server involved. Save or restore a JSON backup any time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="why">
+    <div class="container">
+      <p class="section-kicker" data-i18n="why_kicker">Why InvoOrbit</p>
+      <h2 class="section-title" data-i18n="why_title">A private invoice generator that respects your client data</h2>
+      <p class="section-lead" data-i18n="why_lead">Most invoicing apps lock you into a monthly plan and upload client names, addresses and rates to the cloud. InvoOrbit keeps every value on your device.</p>
+      <div class="cards four">
+        <div class="card">
+          <h3 data-i18n="why1_t">100% local &amp; private</h3>
+          <p data-i18n="why1_d">Client names, tax numbers and amounts never leave your browser. There is no upload endpoint; you can verify it in the Network tab.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="why2_t">Four linked documents</h3>
+          <p data-i18n="why2_d">Quote → invoice → receipt, plus purchase orders. One-click conversion carries the client, items and totals across and increments the document number.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="why3_t">Country-ready tax fields</h3>
+          <p data-i18n="why3_d">Korean 공급가액 · 부가세 · 사업자등록번호, Japanese 適格請求書 登録番号 and 消費税, EU VAT with reverse-charge wording, or a clean global format.</p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="why4_t">No watermark, no limits</h3>
+          <p data-i18n="why4_d">Download unlimited vector PDFs with your own logo and accent color — no paywall, no sign-up, no “generated by” mark. JSON backup keeps your work portable.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="presets">
+    <div class="container">
+      <p class="section-kicker" data-i18n="presets_kicker">Tax formats</p>
+      <h2 class="section-title" data-i18n="presets_title">Tax wording and fields that fit where you bill</h2>
+      <p class="section-lead" data-i18n="presets_lead">Pick a preset in the editor and the document switches its headings, tax lines and number field to the local format.</p>
+      <div class="cards four">
+        <div class="card">
+          <span class="flag">🌐</span>
+          <h3 data-i18n="pr_global_t">Global — general</h3>
+          <p data-i18n="pr_global_d">A clean invoice with Subtotal, Discount, Tax and Total. Works with any currency and is ideal for freelancers who bill internationally.</p>
+        </div>
+        <div class="card">
+          <span class="flag">🇰🇷</span>
+          <h3 data-i18n="pr_kr_t">South Korea</h3>
+          <p data-i18n="pr_kr_d">공급가액, 부가세 10% and 합계금액 totals, a 사업자등록번호 field and 대표자 on the supplier block — the layout Korean clients expect.</p>
+        </div>
+        <div class="card">
+          <span class="flag">🇯🇵</span>
+          <h3 data-i18n="pr_jp_t">Japan</h3>
+          <p data-i18n="pr_jp_d">適格請求書 style 請求書 with the 登録番号 (T + 13 digits), 小計, 消費税 10% and 合計, plus 振込先 payment details.</p>
+        </div>
+        <div class="card">
+          <span class="flag">🇪🇺</span>
+          <h3 data-i18n="pr_eu_t">European Union</h3>
+          <p data-i18n="pr_eu_d">VAT number field, VAT rate and a reverse-charge note for B2B invoices under the EU VAT Directive.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="pro">
+    <div class="container">
+      <div class="pro-box">
+        <div>
+          <p class="section-kicker" data-i18n="pro_kicker">Pro</p>
+          <span class="pro-pill" data-i18n="pro_badge">$9 one-time · Planned</span>
+          <h2 data-i18n="pro_title">InvoOrbit Pro</h2>
+          <p class="muted" style="margin:0;" data-i18n="pro_lead">A one-time $9 upgrade for people who bill every month. Everything you see today stays free.</p>
+          <ul class="pro-list">
+            <li data-i18n="pro1">Batch invoices: build one set of items and generate a PDF per client (ZIP)</li>
+            <li data-i18n="pro2">Recurring templates for monthly retainers</li>
+            <li data-i18n="pro3">Client &amp; item address book stored locally</li>
+            <li data-i18n="pro4">One license unlocks Pro on every browser you use</li>
+          </ul>
+        </div>
+        <div class="pro-side">
+          <div class="pro-price">$9 <small data-i18n="pro_badge">$9 one-time · Planned</small></div>
+          <span class="soon-badge" data-i18n="pro_soon">Coming soon</span>
+          <p class="small" style="margin:0;" data-i18n="pro_note">Planned — not on sale yet. The free tool will remain free and unlimited.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="faq">
+    <div class="container">
+      <p class="section-kicker" data-i18n="faq_kicker">FAQ</p>
+      <h2 class="section-title" data-i18n="faq_title">Common questions</h2>
+      <div class="faq-mini">
+        <details>
+          <summary data-i18n="faq_q1">Is InvoOrbit really free and without a watermark?</summary>
+          <p>Yes. Creating and downloading invoices, quotes, receipts and purchase orders is free and unlimited. The PDF contains no watermark and no InvoOrbit branding — only your own business details.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq_q2">Are my invoices uploaded anywhere?</summary>
+          <p>No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint and no request carries your document data.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq_q3">Can I use it for Korean or Japanese tax invoices?</summary>
+          <p>Yes. The South Korea preset uses 공급가액, 부가세 10% and 합계금액 with a 사업자등록번호 field, and the Japan preset produces a 適格請求書 style 請求書 with 登録番号, 小計, 消費税 and 合計. An EU VAT preset with a reverse-charge note is also included.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq_q4">What do I get with Pro?</summary>
+          <p>Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited.</p>
+        </details>
+      </div>
+      <p style="margin-top:16px;"><a class="btn-secondary btn-sm" href="faq.html" data-i18n="faq_all">Read all FAQ</a></p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">    <div class="footer-inner">
+      <div>
+        <strong>InvoOrbit</strong> · <span data-i18n="footer_tagline">Free local invoice, quote, receipt &amp; purchase order generator — 100% in your browser.</span>
+      </div>
+      <div class="footer-links">
+        <a href="#tool" data-i18n="nav_cta">Create a document</a>
+        <a href="faq.html" data-i18n="nav_faq">FAQ</a>
+        <a href="about.html" data-i18n="nav_about">About</a>
+        <a href="privacy.html" data-i18n="nav_privacy">Privacy</a>
+        <a href="https://runlocaltools.com/" data-i18n="footer_hub">RunLocalTools — more private browser tools</a>
+      </div>
+    </div>
+    <p class="footer-note" data-i18n="footer_disclaimer">Tax figures and wording are provided for convenience only and are not tax or legal advice. Verify rates and required fields for your situation.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="assets/vendor/pdf-lib.min.js"></script>
+<script src="assets/vendor/fontkit.umd.min.js"></script>
+<script src="assets/i18n.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
