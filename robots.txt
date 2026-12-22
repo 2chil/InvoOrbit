@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://runlocaltools.com/InvoOrbit/sitemap.xml
+Sitemap: https://invoorbit.runlocaltools.com/sitemap.xml

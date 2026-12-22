@@ -3,19 +3,39 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('invoorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-NH58LG9YX4');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NH58LG9YX4"></script>
 <title>FAQ — InvoOrbit Local Invoice, Quote, Receipt &amp; PO Generator</title>
 <meta name="description" content="Answers about InvoOrbit: is it free, are invoices uploaded, how Korean and Japanese tax formats work, quote-to-invoice conversion, tax accuracy and what InvoOrbit Pro will include." />
-<link rel="canonical" href="https://runlocaltools.com/InvoOrbit/faq.html" />
-<link rel="alternate" hreflang="en" href="https://runlocaltools.com/InvoOrbit/faq.html" />
-<link rel="alternate" hreflang="x-default" href="https://runlocaltools.com/InvoOrbit/faq.html" />
+<link rel="canonical" href="https://invoorbit.runlocaltools.com/faq.html" />
+<link rel="alternate" hreflang="en" href="https://invoorbit.runlocaltools.com/faq.html" />
+<link rel="alternate" hreflang="x-default" href="https://invoorbit.runlocaltools.com/faq.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="InvoOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="InvoOrbit FAQ — Free, Private Invoice Generator" />
 <meta property="og:description" content="How InvoOrbit works, why nothing is uploaded, and how country tax formats work." />
-<meta property="og:url" content="https://runlocaltools.com/InvoOrbit/faq.html" />
-<meta property="og:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<meta property="og:url" content="https://invoorbit.runlocaltools.com/faq.html" />
+<meta property="og:image" content="https://invoorbit.runlocaltools.com/assets/og-image.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
@@ -25,13 +45,15 @@
   "@type": "FAQPage",
   "mainEntity": [
     {"@type":"Question","name":"Is InvoOrbit really free and without a watermark?","acceptedAnswer":{"@type":"Answer","text":"Yes. Creating and downloading invoices, quotes, receipts and purchase orders is free and unlimited. The PDF contains no watermark and no InvoOrbit branding — only your own business details."}},
-    {"@type":"Question","name":"Are my invoices uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint, no analytics script and no request carries your document data."}},
+    {"@type":"Question","name":"Are my invoices uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint and no request carries your document data. Only anonymous page-visit analytics (Google Analytics 4) runs, and only if you accept cookies."}},
     {"@type":"Question","name":"Does InvoOrbit support Korean and Japanese tax formats?","acceptedAnswer":{"@type":"Answer","text":"Yes. The South Korea preset uses 공급가액, 부가세 10% and 합계금액 with a 사업자등록번호 field and 대표자 on the supplier block. The Japan preset produces a 適格請求書 style 請求書 with 登録番号 (T + 13 digits), 小計, 消費税 and 合計. An EU VAT preset with a VAT number field and a reverse-charge note is also included."}},
     {"@type":"Question","name":"Can I convert a quote into an invoice?","acceptedAnswer":{"@type":"Answer","text":"Yes. While editing a quote, press ‘Convert quote → invoice’. InvoOrbit keeps the client, items and totals, references the quote number, updates the dates and increments the document number for the new invoice. You can also turn a paid invoice into a receipt in one click."}},
     {"@type":"Question","name":"Which currencies work?","acceptedAnswer":{"@type":"Answer","text":"InvoOrbit supports 16 common currencies including USD, EUR, GBP, JPY, KRW, CAD, AUD, INR, CNY, CHF and more. Selecting a country preset sets a sensible default currency and tax rate that you can still change."}},
     {"@type":"Question","name":"Is the tax calculation official tax advice?","acceptedAnswer":{"@type":"Answer","text":"No. Tax lines and wording are provided for convenience only. Rates, registration numbers and required fields vary by country and situation, so check them with your accountant or tax authority before issuing a document."}},
     {"@type":"Question","name":"Can I back up my document?","acceptedAnswer":{"@type":"Answer","text":"Yes. Save JSON downloads the whole document (business, client, items, tax, notes, theme and logo) as a local file, and Load JSON restores it later — on this or another device. Nothing is stored on a server or in cookies."}},
-    {"@type":"Question","name":"What will InvoOrbit Pro include?","acceptedAnswer":{"@type":"Answer","text":"Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited."}},
+    {"@type":"Question","name":"What does InvoOrbit Pro include?","acceptedAnswer":{"@type":"Answer","text":"Pro is a one-time $9 lifetime license: batch invoices (one set of items, one PDF per client, ZIP download), unlimited saved clients in the local address book (free: 1), unlimited recurring templates (free: 1) and license use across browsers. The free tool stays free and unlimited."}},
+    {"@type":"Question","name":"What cookies and analytics does InvoOrbit use?","acceptedAnswer":{"@type":"Answer","text":"With your consent, InvoOrbit uses Google Analytics 4 with Consent Mode v2 to count page visits and basic events such as PDF downloads. It never sends your invoices, client names, amounts or license key. Without consent, no analytics cookies are stored. You can change your choice with the Cookie settings link in the footer."}},
+    {"@type":"Question","name":"Is the Pro license key really validated?","acceptedAnswer":{"@type":"Answer","text":"Yes. The key you receive from Gumroad is verified with Gumroad's license API when you paste it into InvoOrbit or the Pro dialog. The verified key is stored only in this browser's localStorage so Pro stays active on reloads; Deactivate removes it."}},
     {"@type":"Question","name":"Does InvoOrbit send invoices or collect payments?","acceptedAnswer":{"@type":"Answer","text":"No. InvoOrbit creates the PDF document you send or print yourself. Sending email and online payment require a server; your invoice includes your own payment instructions and bank details so clients can pay you directly."}}
   ]
 }
@@ -63,7 +85,7 @@
       </details>
       <details>
         <summary>Are my invoices uploaded to a server?</summary>
-        <p>No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint, no analytics script and no request carries your document data. You can confirm this in your browser’s Network tab — the page only loads its own static files.</p>
+        <p>No. Every field, logo and line item stays inside your browser tab. The PDF is generated on your device with pdf-lib; there is no upload endpoint and no request carries your document data. You can confirm this in your browser’s Network tab — the page only loads its own static files, plus anonymous page-visit analytics (Google Analytics 4) only if you accept cookies.</p>
       </details>
       <details>
         <summary>Does InvoOrbit support Korean and Japanese tax formats?</summary>
@@ -86,8 +108,16 @@
         <p>Yes. <strong>Save JSON</strong> downloads the whole document (business, client, items, tax, notes, theme and logo) as a local file, and <strong>Load JSON</strong> restores it later — on this or another device. Nothing is stored on a server or in cookies.</p>
       </details>
       <details>
-        <summary>What will InvoOrbit Pro include?</summary>
-        <p>Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited.</p>
+        <summary>What does InvoOrbit Pro include?</summary>
+        <p>Pro is a one-time $9 lifetime license with batch invoices (one set of items, one PDF per client, ZIP download), unlimited saved clients and recurring templates (free: 1 each), and license use across browsers. The free tool stays free and unlimited.</p>
+      </details>
+      <details>
+        <summary>What cookies and analytics does InvoOrbit use?</summary>
+        <p>With your consent, InvoOrbit uses Google Analytics 4 with Consent Mode v2 to count page visits and basic events such as PDF downloads. It never sends your invoices, client names, amounts or license key. Without consent, no analytics cookies are stored. You can change your choice with the <strong>Cookie settings</strong> link in the footer.</p>
+      </details>
+      <details>
+        <summary>Is the Pro license key really validated?</summary>
+        <p>Yes. The key you receive from Gumroad is verified with Gumroad’s license API when you paste it into InvoOrbit or the Pro dialog. The verified key is stored only in this browser’s localStorage so Pro stays active on reloads; <strong>Deactivate</strong> removes it.</p>
       </details>
       <details>
         <summary>Does InvoOrbit send invoices or collect payments?</summary>
@@ -96,6 +126,7 @@
     </div>
 
     <p style="margin-top:26px;"><a class="btn-primary" href="index.html#tool">Create a document</a></p>
+    <p style="margin-top:18px;" class="small">More guides: <a href="free-invoice-generator.html">Free invoice generator</a> · <a href="estimate-to-invoice.html">Estimate to invoice</a> · <a href="korean-invoice-generator.html">Korean invoice (청구서)</a> · <a href="japanese-invoice-generator.html">Japanese invoice (請求書)</a> · <a href="index.html#pro">InvoOrbit Pro</a></p>
   </div>
 </main>
 
@@ -106,6 +137,16 @@
       <div class="footer-links"><a href="index.html#tool">Create a document</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://runlocaltools.com/">RunLocalTools</a></div>
     </div>
   </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+  </div>
 </footer>
 <script>
   (function(){
@@ -113,5 +154,6 @@
     if (t && n) t.addEventListener('click', function(){ var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   })();
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

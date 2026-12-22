@@ -34,6 +34,7 @@ import threading
 import urllib.request
 import warnings
 import xml.etree.ElementTree as ET
+import zipfile
 from datetime import datetime
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
@@ -55,11 +56,54 @@ NOW = datetime.now(BASE_TZ)
 TODAY_ISO = NOW.strftime("%Y-%m-%d")
 EN_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 TODAY_EN = f"{EN_MONTHS[NOW.month - 1]} {NOW.day}, {NOW.year}"
-CANONICAL = "https://runlocaltools.com/InvoOrbit/"
+CANONICAL = "https://invoorbit.runlocaltools.com/"
 ALLOWED_HOSTS = {"127.0.0.1", "localhost"}
+GA_ID = "G-NH58LG9YX4"
+GUMROAD_VERIFY_URL = "https://api.gumroad.com/v2/licenses/verify"
+GUMROAD_PRODUCT_URL = "https://2chil.gumroad.com/l/invoorbit-pro"
+GUMROAD_PRODUCT_PAGE = "https://2chil.gumroad.com/**"
+PRO_ID = "lBt8ys5NVUgj_ndYn4yacg=="
+GA_HOSTS = {"www.googletagmanager.com", "www.google-analytics.com", "region1.google-analytics.com", "analytics.google.com"}
 results = []
 
 BUCKET = {"requests": [], "page_errors": [], "console_errors": [], "failed": [], "sensitive": []}
+
+
+async def stub_ga(context):
+    """Serve the GA tag and collect endpoints locally so the audit is deterministic and offline."""
+    async def handler(route):
+        if "googletagmanager.com" in route.request.url:
+            await route.fulfill(status=200, content_type="application/javascript", body="/* GA stub for offline tests: dataLayer is inspected directly */")
+        else:
+            await route.fulfill(status=204, content_type="text/plain", body="")
+    await context.route("https://www.googletagmanager.com/**", handler)
+    await context.route("https://*.google-analytics.com/**", handler)
+    await context.route("https://*.analytics.google.com/**", handler)
+
+
+async def stub_gumroad_page(context):
+    async def handler(route):
+        await route.fulfill(status=200, content_type="text/html", body="<html><body>InvoOrbit Pro — $9 (stub)</body></html>")
+    await context.route(GUMROAD_PRODUCT_PAGE, handler)
+
+
+def is_ga_host(host):
+    host = (host or "").lower()
+    return host in GA_HOSTS or host.endswith(".google-analytics.com") or host == "googletagmanager.com"
+
+
+def audit_hosts(bucket):
+    return sorted(set(urlparse(r["url"]).hostname or "" for r in bucket["requests"]))
+
+
+async def choose_consent(page, value):
+    await page.wait_for_selector("#cookie-banner.is-open", timeout=8000)
+    await page.click(f'#cookie-banner [data-consent-choice="{value}"]')
+    await page.wait_for_timeout(300)
+
+
+def ga_events_expr():
+    return "window.dataLayer.filter(a => a[0] === 'event').map(a => ({name: a[1], params: a[2] || {}}))"
 
 
 def check(name, ok, detail=""):
@@ -79,9 +123,20 @@ def attach_audit(page, bucket):
         for token in ("acmecorp", "backuptest", "brandidentity", "노스윈드", "株式会社アクメ"):
             if token in low:
                 bucket["sensitive"].append(req.url)
+    def on_console(m):
+        if m.type != "error":
+            return
+        loc = ""
+        try:
+            loc = (m.location or {}).get("url", "") or ""
+        except Exception:
+            loc = ""
+        if "api.gumroad.com" in loc:
+            return  # the deliberately invalid license probe gets a 404 JSON answer
+        bucket["console_errors"].append(m.text)
     page.on("request", on_request)
     page.on("pageerror", lambda e: bucket["page_errors"].append(str(e)))
-    page.on("console", lambda m: bucket["console_errors"].append(m.text) if m.type == "error" else None)
+    page.on("console", on_console)
     page.on("requestfailed", lambda r: bucket["failed"].append(f"{r.method} {r.url}"))
 
 
@@ -90,14 +145,22 @@ def audit_requests(bucket, label):
     methods = sorted(set(r["method"] for r in reqs))
     hosts = sorted(set(urlparse(r["url"]).hostname or "" for r in reqs))
     bodies = [r["url"] for r in reqs if r["body"]]
-    check(f"{label}: every request is GET (0 uploads)", methods == ["GET"] and len(reqs) > 10, f"methods={methods} n={len(reqs)}")
-    check(f"{label}: no request carried a body", not bodies, str(bodies[:3]))
-    check(f"{label}: only localhost contacted", set(hosts) <= ALLOWED_HOSTS, str(hosts))
+    check(f"{label}: every request is GET except the license check",
+          all(r["method"] == "GET" for r in reqs if (urlparse(r["url"]).hostname or "") != "api.gumroad.com") and len(reqs) > 10,
+          f"methods={sorted(set(r['method'] for r in reqs))} n={len(reqs)}")
+    check(f"{label}: no request carried a body except the Gumroad license check",
+          all((urlparse(r["url"]).hostname or "") == "api.gumroad.com" for r in reqs if r["body"]), str(bodies[:3]))
+    allowed = set(ALLOWED_HOSTS) | GA_HOSTS | {"api.gumroad.com", "2chil.gumroad.com", "googletagmanager.com"}
+    check(f"{label}: only localhost, GA (stubbed) and Gumroad (stubbed) contacted", set(hosts) <= allowed, str(hosts))
     check(f"{label}: no document data in any request URL", not bucket["sensitive"], str(bucket["sensitive"][:3]))
     urls = " ".join(r["url"] for r in reqs)
     check(f"{label}: bundled libraries served locally (pdf-lib + fontkit)", "vendor/pdf-lib.min.js" in urls and "vendor/fontkit.umd.min.js" in urls)
     check(f"{label}: OFL fonts fetched from local site only", "NanumGothic-Regular.ttf" in urls and "MPLUS1p-Regular.ttf" in urls)
-    check(f"{label}: no analytics/ad hosts requested", not any(h in ("www.googletagmanager.com", "www.google-analytics.com") or "google" in h or "gumroad" in h for h in hosts), str(hosts))
+    ga_reqs = [r for r in reqs if is_ga_host(urlparse(r["url"]).hostname or "")]
+    check(f"{label}: GA4 tag requested from googletagmanager (stubbed)",
+          any(r["url"] == f"https://www.googletagmanager.com/gtag/js?id={GA_ID}" for r in ga_reqs), str(sorted(set(r['url'] for r in ga_reqs))[:4]))
+    check(f"{label}: no advertising hosts requested",
+          not any(h in ("googleads", "doubleclick.net") or h.endswith("doubleclick.net") for h in hosts), str(hosts))
 
 
 def audit_errors(bucket, label):
@@ -128,9 +191,13 @@ def http_get(url):
 
 
 def static_checks(base):
-    files = ["index.html", "faq.html", "about.html", "privacy.html", "404.html", "robots.txt", "sitemap.xml",
+    files = ["index.html", "faq.html", "about.html", "privacy.html", "404.html",
+             "free-invoice-generator.html", "estimate-to-invoice.html",
+             "korean-invoice-generator.html", "japanese-invoice-generator.html",
+             "robots.txt", "sitemap.xml", "CNAME",
              "THIRD_PARTY_LICENSES.md", "README.md", ".nojekyll",
-             "assets/app.js", "assets/i18n.js", "assets/style.css", "assets/favicon.svg", "assets/og-image.png",
+             "assets/app.js", "assets/i18n.js", "assets/style.css", "assets/consent.js",
+             "assets/favicon.svg", "assets/og-image.png",
              "assets/vendor/pdf-lib.min.js", "assets/vendor/fontkit.umd.min.js",
              "assets/vendor/fonts/NanumGothic-Regular.ttf", "assets/vendor/fonts/MPLUS1p-Regular.ttf",
              "assets/vendor/fonts/NanumGothic-OFL.txt", "assets/vendor/fonts/MPLUS1p-OFL.txt"]
@@ -154,6 +221,31 @@ def static_checks(base):
     check("WebApplication offer is free ($0)", webapp["offers"][0]["price"] == "0" and webapp["offers"][0]["priceCurrency"] == "USD")
     check("WebApplication lists country tax presets", any("South Korea" in f for f in webapp["featureList"]) and any("Japan" in f for f in webapp["featureList"]))
 
+    # --- Pro / clients / templates / batch UI hooks on index ---
+    for token in ['id="proBuyBtn"', 'href="https://2chil.gumroad.com/l/invoorbit-pro"', 'id="proModal"', 'id="licenseKeyInput"',
+                  'id="btnActivate"', 'id="btnDeactivate"', 'id="saveClientBtn"', 'id="clientChips"',
+                  'id="saveTemplateBtn"', 'id="templateChips"', 'id="batchNames"', 'id="batchZipBtn"', 'id="proState"']:
+        check(f"index has {token}", token in idx)
+    check("index links the 4 long-tail guides", all(f'href="{g}"' in idx for g in ["free-invoice-generator.html", "estimate-to-invoice.html", "korean-invoice-generator.html", "japanese-invoice-generator.html"]))
+
+    # --- GA4 + Consent Mode v2 + consent banner on every HTML page ---
+    pages = {"index.html": idx}
+    for name in ["faq.html", "about.html", "privacy.html", "free-invoice-generator.html", "estimate-to-invoice.html",
+                 "korean-invoice-generator.html", "japanese-invoice-generator.html", "404.html"]:
+        pages[name] = texts[name].decode("utf-8")
+    siblings = ["https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/", "https://signlane.runlocaltools.com/",
+                "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/",
+                "https://waveorbit.runlocaltools.com/", "https://upscalenest.runlocaltools.com/"]
+    for name, h in pages.items():
+        ok = (GA_ID in h and "gtag('consent', 'default'" in h and "analytics_storage: 'denied'" in h
+              and "invoorbit_consent" in h and f'src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"' in h
+              and 'src="assets/consent.js"' in h and 'href="https://runlocaltools.com/"' in h
+              and all(s in h for s in siblings))
+        check(f"{name}: GA4 + Consent Mode v2 default denied + consent.js + RunLocalTools hub + 7 sibling links", ok)
+    for name in ["faq.html", "about.html", "privacy.html", "free-invoice-generator.html", "estimate-to-invoice.html",
+                 "korean-invoice-generator.html", "japanese-invoice-generator.html"]:
+        check(f"{name}: canonical under new subdomain", f'<link rel="canonical" href="{CANONICAL}{name}"' in pages[name])
+
     faq_html = texts["faq.html"].decode("utf-8")
     fblocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', faq_html, re.S)
     fjson = json.loads(fblocks[0])
@@ -161,12 +253,39 @@ def static_checks(base):
     check("faq.html canonical correct", f'<link rel="canonical" href="{CANONICAL}faq.html"' in faq_html)
     check("about.html canonical correct", f'<link rel="canonical" href="{CANONICAL}about.html"' in texts["about.html"].decode("utf-8"))
     check("privacy.html canonical correct", f'<link rel="canonical" href="{CANONICAL}privacy.html"' in texts["privacy.html"].decode("utf-8"))
-    check("privacy page states data never sent", "never sent" in texts["privacy.html"].decode("utf-8"))
+    priv = texts["privacy.html"].decode("utf-8")
+    check("privacy page states data never sent", "never sent" in priv)
+    check("privacy #cookies explains GA4 + Consent Mode v2 + consent storage", 'id="cookies"' in priv and "Consent Mode v2" in priv and GA_ID in priv and "invoorbit_consent" in priv)
+    check("privacy explains Gumroad license verification + stored license", "invoorbit_pro_license" in priv and "api.gumroad.com" in priv and "Gumroad" in priv)
+    check("privacy documents saved clients and templates storage", "invoorbit_clients" in priv and "invoorbit_templates" in priv)
+
+    consent_js = texts["assets/consent.js"].decode("utf-8")
+    check("consent.js: invoorbit_consent, data-consent-choice, Cookie settings, data-cookie-settings",
+          all(k in consent_js for k in ["invoorbit_consent", "data-consent-choice", "Cookie settings", "data-cookie-settings"]))
+
+    # --- long-tail pages ---
+    for name, crumb in [("free-invoice-generator.html", "Free invoice generator"), ("estimate-to-invoice.html", "Estimate to invoice"),
+                        ("korean-invoice-generator.html", "Korean invoice generator"), ("japanese-invoice-generator.html", "Japanese invoice generator")]:
+        h = pages[name]
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
+        ld = json.loads(blocks[0])["@graph"] if blocks else []
+        lt = [x.get("@type") for x in ld]
+        faqx = [x for x in ld if x.get("@type") == "FAQPage"]
+        ok = ("WebPage" in lt and "BreadcrumbList" in lt and "FAQPage" in lt and "SoftwareApplication" in lt
+              and faqx and len(faqx[0]["mainEntity"]) >= 5 and f"<title>" in h and "index.html#tool" in h)
+        check(f"{name}: WebPage/BreadcrumbList/FAQPage(≥5)/SoftwareApplication + CTA", ok, str(lt))
+        check(f"{name}: breadcrumb + crumb text {crumb!r}", crumb in h)
+
+    cname = texts["CNAME"].decode("utf-8").strip()
+    check("CNAME is invoorbit.runlocaltools.com", cname == "invoorbit.runlocaltools.com", cname)
 
     sm = ET.fromstring(texts["sitemap.xml"])
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in sm.findall(".//s:loc", ns)]
-    check("sitemap has 4 URLs under canonical base", len(locs) == 4 and all(u.startswith(CANONICAL) for u in locs), str(locs))
+    check("sitemap has 8 URLs under canonical base", len(locs) == 8 and all(u.startswith(CANONICAL) for u in locs), str(locs))
+    check("sitemap includes the 4 long-tail pages", all(CANONICAL + p in locs for p in ["free-invoice-generator.html", "estimate-to-invoice.html", "korean-invoice-generator.html", "japanese-invoice-generator.html"]))
+    lastmods = [e.text for e in sm.findall(".//s:lastmod", ns)]
+    check("sitemap lastmod is 2026-12-23", set(lastmods) == {"2026-12-23"}, str(set(lastmods)))
     check("robots.txt points to sitemap", f"Sitemap: {CANONICAL}sitemap.xml" in texts["robots.txt"].decode("utf-8"))
 
     lic = texts["THIRD_PARTY_LICENSES.md"].decode("utf-8")
@@ -241,6 +360,8 @@ async def main():
     async with async_playwright() as p:
         browser = await p.chromium.launch(args=["--disable-dev-shm-usage"])
         ctx = await browser.new_context(viewport={"width": 1400, "height": 950}, accept_downloads=True, locale="en-US")
+        await stub_ga(ctx)
+        await stub_gumroad_page(ctx)
         page = await ctx.new_page()
         attach_audit(page, BUCKET)
 
@@ -250,6 +371,17 @@ async def main():
         print("== initial load ==", flush=True)
         await page.goto(base, wait_until="networkidle")
         await page.wait_for_timeout(250)
+        dl0 = await page.evaluate("window.dataLayer.map(a => [a[0], a[1], a[2] || {}])")
+        check("dataLayer[0] is consent default", bool(dl0) and dl0[0][0] == "consent" and dl0[0][1] == "default", str(dl0[:1])[:120])
+        check("consent default denies ad + analytics signals (Consent Mode v2)",
+              dl0 and all(dl0[0][2].get(k) == "denied" for k in ("ad_storage", "ad_user_data", "ad_personalization", "analytics_storage")), str(dl0[0][2]) if dl0 else "")
+        check("gtag config uses G-NH58LG9YX4", any(r[0] == "config" and r[1] == GA_ID for r in dl0), str([r for r in dl0 if r[0] == "config"])[:120])
+        check("cookie consent banner shown on first visit", await page.is_visible("#cookie-banner") is True)
+        await page.screenshot(path=str(SHOTS / "e2e-consent-banner.png"))
+        await choose_consent(page, "denied")
+        check("cookie banner Decline stores invoorbit_consent=denied", await page.evaluate("localStorage.getItem('invoorbit_consent')") == "denied")
+        check("cookie banner hidden after Decline", await page.evaluate("document.getElementById('cookie-banner').hidden") is True)
+        check("footer Cookie settings button injected", await page.evaluate("!!document.querySelector('.site-footer [data-cookie-settings]')") is True)
         check("title mentions InvoOrbit", "InvoOrbit" in (await page.title()))
         check("html lang is en by default", (await page.get_attribute("html", "lang")) == "en")
         st = await page.evaluate("window.__invoorbit.getState()")
@@ -351,6 +483,11 @@ async def main():
               "Invoice No." in prev and "INV-2026-0002" in prev and "Reference / PO" in prev and "QT-2026-0001" in prev)
         check("convert quote → invoice: toast shown", "converted" in (await tcontent(page, "#toast")).lower())
         await page.screenshot(path=str(SHOTS / "e2e-quote-converted.png"))
+        evs_conv = await page.evaluate(ga_events_expr())
+        names_conv = [e["name"] for e in evs_conv]
+        check("quote_converted event fired by quote → invoice", "quote_converted" in names_conv, str(names_conv))
+        qc_ev = [e for e in evs_conv if e["name"] == "quote_converted"][0]["params"]
+        check("quote_converted carries preset + number", "preset" in qc_ev and str(qc_ev.get("number", "")).startswith("INV-"), str(qc_ev))
 
         await page.click('.doc-type-btn[data-doctype="receipt"]')
         prev = await tcontent(page, "#docPreview")
@@ -679,11 +816,240 @@ async def main():
         await page.screenshot(path=str(SHOTS / "e2e-multipage.png"))
 
         # ------------------------------------------------------------------
-        # 9. Cookies / storage
+        # 9. Storage after the main flow (only the consent choice so far)
         # ------------------------------------------------------------------
-        storage = await page.evaluate("({ls: Object.keys(localStorage).length, ss: Object.keys(sessionStorage).length, cookie: document.cookie})")
-        check("no cookies / localStorage / sessionStorage used", storage["ls"] == 0 and storage["ss"] == 0 and storage["cookie"] == "", str(storage))
+        storage = await page.evaluate("({ls: Object.keys(localStorage), ss: Object.keys(sessionStorage).length, cookie: document.cookie})")
+        check("localStorage holds only the consent choice after the main flow", storage["ls"] == ["invoorbit_consent"], str(storage))
+        check("no sessionStorage and no document cookies", storage["ss"] == 0 and storage["cookie"] == "", str(storage))
         check("browser context has no cookies", (await ctx.cookies()) == [])
+
+        # ------------------------------------------------------------------
+        # 9b. GA4 events recorded in dataLayer during the flow above
+        # ------------------------------------------------------------------
+        print("== GA4 events ==", flush=True)
+        evs = await page.evaluate(ga_events_expr())
+        names = [e["name"] for e in evs]
+        check("pdf_downloaded event fired for the multi-page PDF download", names.count("pdf_downloaded") >= 1, str(names))
+        check("invoice_generated event fired for the invoice PDF", names.count("invoice_generated") >= 1, str(names))
+        pdf_ev = [e for e in evs if e["name"] == "pdf_downloaded"][-1]["params"]
+        check("pdf_downloaded carries doc_type + preset + pro=false", pdf_ev.get("doc_type") == "invoice" and "preset" in pdf_ev and pdf_ev.get("pro") is False, str(pdf_ev))
+        check("no GA event carries document content",
+              all(token not in json.dumps(evs) for token in ("Acme Corp.", "Northwind", "노스윈드", "Backup Test", "Extra line item")), "")
+
+        # ------------------------------------------------------------------
+        # 9c. Pro gates, Gumroad license activation, clients, templates, batch ZIP
+        # ------------------------------------------------------------------
+        print("== Pro license + gates + batch ZIP ==", flush=True)
+        await stub_gumroad_page(ctx)
+
+        async def handle_verify(route):
+            body = route.request.post_data or ""
+            if "VALID-KEY-1234" in body:
+                await route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                    "success": True,
+                    "purchase": {"email": "buyer@example.com", "product_id": PRO_ID, "refunded": False, "chargebacked": False, "disputed": False},
+                }))
+            elif "REFUNDED-KEY-11" in body:
+                await route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                    "success": True,
+                    "purchase": {"email": "buyer@example.com", "product_id": PRO_ID, "refunded": True, "chargebacked": False, "disputed": False},
+                }))
+            else:
+                await route.fulfill(status=404, content_type="application/json", body=json.dumps({"success": False, "message": "That license does not exist for the provided product."}))
+
+        await ctx.route(GUMROAD_VERIFY_URL, handle_verify)
+
+        await page.goto(base, wait_until="networkidle")
+        await page.wait_for_timeout(300)
+        check("banner stays hidden on reload (consent stored)", await page.evaluate("document.getElementById('cookie-banner').hidden") is True)
+        check("proState shows free plan", "Free plan" in await tcontent(page, "#proState"))
+
+        # --- free gates: batch ---
+        await page.fill("#batchNames", "Client One\nClient Two")
+        await page.click("#batchZipBtn")
+        await page.wait_for_timeout(250)
+        check("free: batch click opens Pro modal", await page.is_visible("#proModal") is True)
+        check("gate note explains batch is Pro", "Batch invoices" in await page.inner_text("#proGateNote"), await page.inner_text("#proGateNote"))
+        await page.click("#proModalClose")
+        await page.wait_for_timeout(100)
+
+        # --- free gates: clients (1 free, 2nd gates) ---
+        await page.fill("#clientName", "Acme Corp.")
+        await page.click("#saveClientBtn")
+        await page.wait_for_timeout(200)
+        check("free: first saved client is stored", await page.evaluate("window.__invoorbit.getClients().length") == 1)
+        check("saved client chip rendered", await page.locator("#clientChips .saved-chip").count() == 1 and (await page.inner_text("#clientChips .chip-load")) == "Acme Corp.")
+        await page.fill("#clientName", "Beta LLC")
+        await page.click("#saveClientBtn")
+        await page.wait_for_timeout(200)
+        check("free: second saved client opens Pro modal (limit 1)", await page.is_visible("#proModal") is True and await page.evaluate("window.__invoorbit.getClients().length") == 1)
+        check("gate note explains client limit", "1 saved client" in await page.inner_text("#proGateNote"), await page.inner_text("#proGateNote"))
+        await page.click("#proModalClose")
+        await page.wait_for_timeout(100)
+
+        # --- free gates: templates (1 free, 2nd gates) ---
+        await page.click("#sampleBtn")
+        await page.fill("#templateNameInput", "Monthly retainer")
+        await page.click("#saveTemplateBtn")
+        await page.wait_for_timeout(200)
+        check("free: first template saved", await page.evaluate("window.__invoorbit.getTemplates().length") == 1 and await page.locator("#templateChips .saved-chip").count() == 1)
+        await page.fill("#templateNameInput", "Second template")
+        await page.click("#saveTemplateBtn")
+        await page.wait_for_timeout(200)
+        check("free: second template opens Pro modal (limit 1)", await page.is_visible("#proModal") is True and await page.evaluate("window.__invoorbit.getTemplates().length") == 1)
+        await page.click("#proModalClose")
+        await page.wait_for_timeout(100)
+
+        gate_evs = await page.evaluate("window.dataLayer.filter(a => a[0]==='event' && a[1]==='pro_gate_click').map(a => a[2] || {})")
+        feats = [e.get("feature") for e in gate_evs]
+        check("pro_gate_click fired for batch / clients / templates", "batch" in feats and "clients" in feats and "templates" in feats, str(feats))
+
+        # --- buy link CTA (popup) ---
+        async with ctx.expect_page() as popup_info:
+            await page.click("#proBuyBtn")
+        popup = await popup_info.value
+        await popup.wait_for_load_state("domcontentloaded")
+        check("buy button opens the Gumroad product URL https://2chil.gumroad.com/l/invoorbit-pro", popup.url == GUMROAD_PRODUCT_URL, popup.url)
+        check("product page (stub) shows InvoOrbit Pro", "InvoOrbit Pro" in await popup.content())
+        await popup.close()
+        cta_evs = await page.evaluate("window.dataLayer.filter(a => a[0]==='event' && a[1]==='pro_cta_click').map(a => a[2] || {})")
+        check("pro_cta_click fired with placement=section", any(e.get("placement") == "section" for e in cta_evs), str(cta_evs))
+
+        # --- open modal via section button, invalid then valid key ---
+        await page.click("#proActivateBtn")
+        await page.wait_for_timeout(200)
+        check("Activate license button opens the Pro modal", await page.is_visible("#proModal") is True and await page.is_visible("#modalActivate") is True)
+        await page.fill("#licenseKeyInput", "INVALID-KEY-0000")
+        await page.click("#btnActivate")
+        await page.wait_for_function("document.getElementById('licenseStatus').className.includes('is-error')", timeout=10000)
+        check("invalid key shows not-recognized message", "recognized" in (await page.inner_text("#licenseStatus")).lower(), (await page.inner_text("#licenseStatus"))[:80])
+        check("invalid key stores no license", await page.evaluate("localStorage.getItem('invoorbit_pro_license')") is None)
+
+        await page.fill("#licenseKeyInput", "REFUNDED-KEY-11")
+        await page.click("#btnActivate")
+        await page.wait_for_function("document.getElementById('licenseStatus').textContent.includes('refunded')", timeout=10000)
+        check("refunded key rejected with refund message", "refunded" in (await page.inner_text("#licenseStatus")).lower())
+        check("refunded key stores no license", await page.evaluate("localStorage.getItem('invoorbit_pro_license')") is None)
+
+        await page.fill("#licenseKeyInput", "VALID-KEY-1234")
+        await page.click("#btnActivate")
+        await page.wait_for_function("document.body.classList.contains('pro-active')", timeout=10000)
+        check("valid key unlocks Pro (body.pro-active)", True)
+        ls = await page.evaluate("JSON.parse(localStorage.getItem('invoorbit_pro_license') || 'null')")
+        check("license stored in localStorage invoorbit_pro_license (key, productId, email)",
+              bool(ls) and ls.get("key") == "VALID-KEY-1234" and ls.get("productId") == PRO_ID and ls.get("email") == "buyer@example.com", str(ls)[:120])
+        st_state = await page.inner_text("#proState")
+        check("proState shows active with masked key", "Pro is active" in st_state and "VALID-KEY-1234" not in st_state and "VALI…1234" in st_state, st_state)
+        check("modal switches to active state", await page.is_visible("#modalActive") is True and await page.is_hidden("#modalActivate") is True)
+        act_evs = await page.evaluate("window.dataLayer.filter(a => a[0]==='event' && a[1]==='pro_activate').map(a => a[2] || {})")
+        check("pro_activate {result: success} fired", any(e.get("result") == "success" for e in act_evs), str(act_evs))
+        await page.screenshot(path=str(SHOTS / "e2e-pro-active.png"))
+        await page.click("#proModalClose")
+        await page.wait_for_timeout(100)
+
+        # --- persistence after reload ---
+        await page.reload(wait_until="networkidle")
+        await page.wait_for_timeout(300)
+        check("Pro stays active after reload (from localStorage)", await page.evaluate("document.body.classList.contains('pro-active')") is True)
+        check("proState shows active after reload", "Pro is active" in await tcontent(page, "#proState"))
+
+        # --- Pro: unlimited clients & templates ---
+        await page.click("#saveClientBtn")  # current client "Beta LLC" from before reload? state resets to sample on reload
+        await page.wait_for_timeout(150)
+        await page.fill("#clientName", "Beta LLC")
+        await page.click("#saveClientBtn")
+        await page.wait_for_timeout(150)
+        await page.fill("#clientName", "Gamma Inc.")
+        await page.click("#saveClientBtn")
+        await page.wait_for_timeout(200)
+        check("Pro: unlimited saved clients (3 stored)", await page.evaluate("window.__invoorbit.getClients().length") == 3, str(await page.evaluate("window.__invoorbit.getClients().map(c => c.name)")))
+        await page.locator("#clientChips .saved-chip").nth(1).locator(".chip-load").click()
+        check("loading a saved client fills the client field", (await page.input_value("#clientName")) == "Beta LLC" and await page.locator("#docPreview").inner_text() and "Beta LLC" in await tcontent(page, "#docPreview"))
+        await page.locator("#clientChips .saved-chip").nth(1).locator(".chip-del").click()
+        await page.wait_for_timeout(100)
+        check("deleting a saved client removes the chip", await page.evaluate("window.__invoorbit.getClients().length") == 2)
+
+        await page.fill("#templateNameInput", "Second template")
+        await page.click("#saveTemplateBtn")
+        await page.wait_for_timeout(150)
+        check("Pro: unlimited templates (2 stored)", await page.evaluate("window.__invoorbit.getTemplates().length") == 2)
+        await page.locator("#templateChips .saved-chip").nth(0).locator(".chip-load").click()
+        await page.wait_for_timeout(200)
+        check("loading a template applies its items", await page.locator(".item-row").count() == 2)
+
+        # --- Pro: batch ZIP ---
+        await page.goto(base, wait_until="networkidle")
+        await page.wait_for_timeout(300)
+        check("Pro active after reload", await page.evaluate("document.body.classList.contains('pro-active')") is True)
+        await page.fill("#batchNames", "Client One\nClient Two\nClient Three")
+        batch_path = OUT / "local-batch.zip"
+        fname, size = await download_file(page, "#batchZipBtn", batch_path, timeout=180000)
+        check("batch download filename invoorbit-batch.zip", fname == "invoorbit-batch.zip", fname)
+        zf = zipfile.ZipFile(batch_path)
+        names_z = sorted(zf.namelist())
+        check("batch ZIP holds 3 PDFs + manifest.json", names_z == ["INV-2026-0001.pdf", "INV-2026-0002.pdf", "INV-2026-0003.pdf", "manifest.json"] or (len(names_z) == 4 and names_z[-1] == "manifest.json" and sum(1 for n in names_z if n.endswith(".pdf")) == 3), str(names_z))
+        check("batch ZIP CRC check passes", zf.testzip() is None)
+        man = json.loads(zf.read("manifest.json"))
+        check("manifest.json lists 3 clients with incrementing numbers", len(man.get("files", [])) == 3 and [f.get("client") for f in man["files"]] == ["Client One", "Client Two", "Client Three"] and len({f.get("number") for f in man["files"]}) == 3, str(man.get("files"))[:160])
+        batch_pdf = OUT / "local-batch-client-two.pdf"
+        batch_pdf.write_bytes(zf.read(names_z[1]))
+        binfo = open_pdf(batch_pdf)
+        bc = full_compact(binfo)
+        check("batch PDF #2 shows Client Two + invoice totals", "ClientTwo" in bc and "$2,197.80" in bc and "INVOICE" in bc, bc[:60])
+        no_watermark("batch", binfo)
+        await page.wait_for_timeout(200)
+        evs = await page.evaluate(ga_events_expr())
+        bz = [e for e in evs if e["name"] == "batch_zip_downloaded"]
+        check("batch_zip_downloaded {count: 3} fired", bz and bz[-1]["params"].get("count") == 3, str(bz[-1] if bz else None))
+        ig = [e for e in evs if e["name"] == "invoice_generated" and e["params"].get("batch") is True]
+        check("invoice_generated {batch: true, count: 3} fired", ig and ig[-1]["params"].get("count") == 3, str(ig[-1] if ig else None))
+        await page.screenshot(path=str(SHOTS / "e2e-batch-done.png"))
+
+        # --- deactivate ---
+        await page.click("#proActivateBtn")
+        await page.wait_for_timeout(200)
+        check("Manage license shows the active panel with masked key", await page.is_visible("#modalActive") is True and "VALI…1234" in await page.inner_text("#modalActiveKey"))
+        await page.click("#btnDeactivate")
+        await page.wait_for_timeout(250)
+        check("Deactivate removes Pro state + stored license", await page.evaluate("document.body.classList.contains('pro-active')") is False and await page.evaluate("localStorage.getItem('invoorbit_pro_license')") is None)
+        check("proState returns to free plan", "Free plan" in await tcontent(page, "#proState"))
+        check("pro_deactivate event fired", await page.evaluate("window.dataLayer.filter(a => a[0]==='event' && a[1]==='pro_deactivate').length") >= 1)
+        await page.click("#proModalClose")
+        await page.wait_for_timeout(100)
+        await page.click("#batchZipBtn")
+        await page.wait_for_timeout(200)
+        check("after deactivation batch is gated again", await page.is_visible("#proModal") is True)
+        await page.click("#proModalClose")
+        await ctx.unroute(GUMROAD_VERIFY_URL)
+
+        # ------------------------------------------------------------------
+        # 9d. Fresh context: consent banner Accept stores granted + updates consent
+        # ------------------------------------------------------------------
+        print("== consent banner accept ==", flush=True)
+        cctx = await browser.new_context(viewport={"width": 1280, "height": 900}, locale="en-US")
+        await stub_ga(cctx)
+        cpage = await cctx.new_page()
+        attach_audit(cpage, {"requests": [], "page_errors": [], "console_errors": [], "failed": [], "sensitive": []})
+        await cpage.goto(base, wait_until="networkidle")
+        await cpage.wait_for_timeout(250)
+        check("fresh context: no GA events before any consent choice", await cpage.evaluate("window.dataLayer.filter(a => a[0] === 'event').length") == 0)
+        await choose_consent(cpage, "granted")
+        cst = await cpage.evaluate("({choice: localStorage.getItem('invoorbit_consent'), hidden: document.getElementById('cookie-banner').hidden, updates: window.dataLayer.filter(a => a[0] === 'consent' && a[1] === 'update').map(a => a[2])})")
+        check("Accept stores invoorbit_consent=granted", cst["choice"] == "granted")
+        check("Accept sends consent update analytics_storage=granted", cst["updates"] and cst["updates"][-1].get("analytics_storage") == "granted", str(cst["updates"])[:100])
+        await cpage.evaluate("document.getElementById('saveClientBtn').click()")
+        await cpage.wait_for_timeout(150)
+        cev = await cpage.evaluate(ga_events_expr())
+        check("GA event fires after consent granted (client_saved)", any(e["name"] == "client_saved" for e in cev), str([e["name"] for e in cev]))
+        await cpage.reload(wait_until="networkidle")
+        await cpage.wait_for_timeout(250)
+        order = await cpage.evaluate("window.dataLayer.filter(a => a[0] === 'consent').map(a => [a[1], a[2] && a[2].analytics_storage])")
+        check("reload with granted choice: default denied → update granted", order[:2] == [["default", "denied"], ["update", "granted"]], str(order[:3]))
+        check("banner stays hidden after reload (choice stored)", await cpage.evaluate("document.getElementById('cookie-banner').hidden") is True)
+        await cpage.click(".site-footer [data-cookie-settings]")
+        await cpage.wait_for_timeout(300)
+        check("Cookie settings reopens the banner", await cpage.evaluate("!document.getElementById('cookie-banner').hidden") is True)
+        await cctx.close()
 
         # ------------------------------------------------------------------
         # 10. Mobile layout (390 × 844)
@@ -691,10 +1057,13 @@ async def main():
         print("== mobile layout ==", flush=True)
         mctx = await browser.new_context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True,
                                          device_scale_factor=2, accept_downloads=True, locale="en-US")
+        await stub_ga(mctx)
         mpage = await mctx.new_page()
         attach_audit(mpage, BUCKET)
         await mpage.goto(base + "?lang=ko", wait_until="networkidle")
         await mpage.wait_for_timeout(250)
+        check("mobile: cookie banner visible on first visit", await mpage.is_visible("#cookie-banner") is True)
+        await choose_consent(mpage, "denied")
         ov1 = await mpage.evaluate("document.documentElement.scrollWidth - window.innerWidth")
         check("mobile: no horizontal overflow (edit tab)", ov1 <= 1, str(ov1))
         check("mobile: Edit/Preview tabs are visible", await mpage.is_visible("#tabEdit") and await mpage.is_visible("#tabPreview"))

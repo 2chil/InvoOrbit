@@ -3,19 +3,39 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('invoorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-NH58LG9YX4');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NH58LG9YX4"></script>
 <title>Privacy Policy — InvoOrbit</title>
-<meta name="description" content="InvoOrbit privacy policy: your invoices, client details, logos and tax numbers are processed locally in your browser and never uploaded. No accounts, no cookies, no analytics." />
-<link rel="canonical" href="https://runlocaltools.com/InvoOrbit/privacy.html" />
-<link rel="alternate" hreflang="en" href="https://runlocaltools.com/InvoOrbit/privacy.html" />
-<link rel="alternate" hreflang="x-default" href="https://runlocaltools.com/InvoOrbit/privacy.html" />
+<meta name="description" content="InvoOrbit privacy policy: invoices, client details, logos and tax numbers stay in your browser. Google Analytics 4 runs only with your consent (Consent Mode v2); a Pro license key is verified with Gumroad." />
+<link rel="canonical" href="https://invoorbit.runlocaltools.com/privacy.html" />
+<link rel="alternate" hreflang="en" href="https://invoorbit.runlocaltools.com/privacy.html" />
+<link rel="alternate" hreflang="x-default" href="https://invoorbit.runlocaltools.com/privacy.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="InvoOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="InvoOrbit Privacy Policy" />
-<meta property="og:description" content="Your invoices never leave your device. No accounts, no cookies, no analytics." />
-<meta property="og:url" content="https://runlocaltools.com/InvoOrbit/privacy.html" />
-<meta property="og:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<meta property="og:description" content="Your invoices never leave your device. Analytics only with your consent. Pro licenses are verified with Gumroad." />
+<meta property="og:url" content="https://invoorbit.runlocaltools.com/privacy.html" />
+<meta property="og:image" content="https://invoorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
 </head>
@@ -36,10 +56,10 @@
 <main class="doc">
   <div class="container-narrow">
     <h1>Privacy Policy</h1>
-    <p class="doc-lead">Last updated: 22 December 2026</p>
+    <p class="doc-lead">Last updated: 23 December 2026</p>
 
     <div class="card" style="margin-top:22px;">
-      <strong>Short version:</strong> InvoOrbit processes your invoice data entirely inside your browser. Your business details, client names, tax numbers, line items, notes and logo are never sent to us or to anyone else. There are no accounts, no cookies, no local storage and no analytics.
+      <strong>Short version:</strong> InvoOrbit processes your invoice data entirely inside your browser. Your business details, client names, tax numbers, line items, notes and logo are never sent to us or to anyone else. There are no accounts. We use Google Analytics 4 to count page visits — only after you accept cookies in the consent banner (Consent Mode v2 default: denied). A Pro license key is verified directly with Gumroad and stored only in this browser.
     </div>
 
     <h2>What we do not collect</h2>
@@ -47,29 +67,47 @@
       <li>Invoice, quote, receipt and purchase-order content — names, addresses, email addresses, phone numbers, tax or business registration numbers, bank details, line items and amounts.</li>
       <li>Uploaded logos and images. Your logo is read locally with the browser’s FileReader and embedded straight into the PDF you download.</li>
       <li>Account details — InvoOrbit has no sign-up or login.</li>
-      <li>Cookies or browser storage — the page does not set cookies and does not use localStorage, sessionStorage or IndexedDB. Closing or reloading the tab clears everything unless you saved a JSON backup yourself.</li>
+      <li>Your license key is never sent to us. It goes only to Gumroad’s license API to verify the purchase, and stays in this browser’s storage.</li>
     </ul>
 
     <h2>How the service works</h2>
     <p>InvoOrbit is a static website. Your browser downloads the page, its stylesheet, JavaScript, and — when needed — the pdf-lib library and an open-licensed font (NanumGothic for Korean, M PLUS 1p for Japanese). All calculations, previews and PDF generation happen on your device with JavaScript. There is no API that receives document data.</p>
 
+    <h2 id="cookies">Cookies, analytics and Consent Mode v2</h2>
+    <p>InvoOrbit uses <strong>Google Analytics 4</strong> (measurement ID <code>G-NH58LG9YX4</code>) to understand how many people visit the pages and which tools are used. Google Consent Mode v2 is set to <strong>denied</strong> by default (<code>analytics_storage: denied</code>, plus ad storage, ad user data and ad personalization set to denied). The Google tag loads, but no analytics cookies are stored and no persistent identifiers are used until you press <strong>Accept</strong> in the consent banner.</p>
+    <p>If you accept, Google Analytics sets first-party cookies (<code>_ga</code>, <code>_ga_*</code>) and records page views and basic events such as <code>pdf_downloaded</code>, <code>invoice_generated</code>, <code>quote_converted</code>, <code>pro_cta_click</code> and <code>pro_activate</code>. Events carry only event parameters like the document type and country preset — never your invoice contents, client names, amounts, logo or license key.</p>
+    <p>Your choice is stored in <code>localStorage</code> under <code>invoorbit_consent</code> (<code>granted</code> or <code>denied</code>). You can change or withdraw it at any time with the <strong>Cookie settings</strong> link in the footer. Google’s handling of data is described in the <a href="https://policies.google.com/privacy" rel="noopener">Google Privacy Policy</a>.</p>
+
+    <h2>Local storage on your device</h2>
+    <p>InvoOrbit stores a few small values in your browser’s <code>localStorage</code> only:</p>
+    <ul>
+      <li><code>invoorbit_consent</code> — your cookie choice (<code>granted</code> / <code>denied</code>).</li>
+      <li><code>invoorbit_pro_license</code> — the verified Pro license key, email and activation date, so Pro stays active after a reload. <strong>Deactivate this browser</strong> in the Pro dialog removes it.</li>
+      <li><code>invoorbit_clients</code> — clients you save in the address book, kept on this device only (free: 1, Pro: unlimited).</li>
+      <li><code>invoorbit_templates</code> — recurring templates you save (free: 1, Pro: unlimited).</li>
+    </ul>
+    <p>None of these values is uploaded to us. Clearing site data in your browser removes them, and Pro stays active on other browsers with the same license key.</p>
+
+    <h2>Pro license and Gumroad</h2>
+    <p>InvoOrbit Pro is sold by <strong>Gumroad</strong> (product “InvoOrbit Pro — Lifetime License”, 9 USD one-time). Checkout happens on Gumroad’s own site under its privacy policy. When you activate a license, your browser sends the license key and the InvoOrbit product ID directly to <code>api.gumroad.com/v2/licenses/verify</code> to confirm the purchase. The key is re-checked at most once every 7 days and when you reload after that period. No invoice data is ever sent with this request.</p>
+
     <h2>Hosting logs</h2>
-    <p>The site is hosted on GitHub Pages (and reached through the runlocaltools.com domain). Like any web server, GitHub’s hosting infrastructure may record standard request logs such as IP address, browser user-agent, requested file path and timestamp for security and operational purposes. InvoOrbit does not have access to, use or combine those logs, and they never contain your invoice data.</p>
+    <p>The site is hosted on GitHub Pages and reached through the invoorbit.runlocaltools.com subdomain. Like any web server, GitHub’s hosting infrastructure may record standard request logs such as IP address, browser user-agent, requested file path and timestamp for security and operational purposes. InvoOrbit does not have access to, use or combine those logs, and they never contain your invoice data.</p>
 
     <h2>Third-party services</h2>
-    <p>InvoOrbit loads no third-party scripts, fonts, analytics or advertising from external servers. Everything the page needs is served from this site itself. When InvoOrbit Pro becomes available, the purchase flow (for example a Gumroad checkout) would be a separate site with its own privacy policy and would be clearly linked before any data is shared.</p>
+    <p>The only third-party requests InvoOrbit can make are: Google Tag Manager / Google Analytics 4 (<code>googletagmanager.com</code>, <code>google-analytics.com</code>) for the consented analytics described above, and Gumroad (<code>api.gumroad.com</code>) when you activate or re-validate a Pro license. Fonts, pdf-lib and all other assets are served from this site itself. No advertising scripts are loaded.</p>
 
     <h2>Your JSON backups</h2>
     <p>If you choose <strong>Save JSON</strong>, the file is created locally and downloaded by your browser; it is never transmitted to us. Where you store or share that file is up to you.</p>
 
     <h2>Children’s privacy</h2>
-    <p>InvoOrbit is a business-document tool and is not directed at children under 13. Because the tool collects no personal information, it does not knowingly process children’s data.</p>
+    <p>InvoOrbit is a business-document tool and is not directed at children under 13. Because the tool collects no personal information beyond consented, aggregated analytics, it does not knowingly process children’s data.</p>
 
     <h2>Changes to this policy</h2>
-    <p>If this policy changes, the updated version will be posted on this page with a new “Last updated” date. Material changes — for example if an optional analytics or payment feature is introduced — would be described here before they take effect.</p>
+    <p>If this policy changes, the updated version will be posted on this page with a new “Last updated” date.</p>
 
     <h2>Contact</h2>
-    <p>This is a free local tool provided by the RunLocalTools project. For questions, please use the contact details on <a href="https://runlocaltools.com/">runlocaltools.com</a>.</p>
+    <p>InvoOrbit is provided by the RunLocalTools project. For questions, please use the contact details on <a href="https://runlocaltools.com/">runlocaltools.com</a>.</p>
   </div>
 </main>
 
@@ -80,6 +118,16 @@
       <div class="footer-links"><a href="index.html#tool">Create a document</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://runlocaltools.com/">RunLocalTools</a></div>
     </div>
   </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+  </div>
 </footer>
 <script>
   (function(){
@@ -87,5 +135,6 @@
     if (t && n) t.addEventListener('click', function(){ var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   })();
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

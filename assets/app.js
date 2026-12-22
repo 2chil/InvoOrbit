@@ -17,6 +17,19 @@
   var PREFIX = { invoice: 'INV', quote: 'QT', receipt: 'RC', po: 'PO' };
   var DEFAULT_THEME = '#2563eb';
   var THEMES = ['#2563eb', '#0f766e', '#7c3aed', '#be123c', '#b45309', '#334155'];
+
+  /* Pro (Gumroad lifetime license) + local storage keys + GA4 */
+  var GA_ID = 'G-NH58LG9YX4';
+  var GUMROAD_PRODUCT_URL = 'https://2chil.gumroad.com/l/invoorbit-pro';
+  var GUMROAD_PRODUCT_ID = 'lBt8ys5NVUgj_ndYn4yacg==';
+  var GUMROAD_VERIFY_URL = 'https://api.gumroad.com/v2/licenses/verify';
+  var PRO_STORAGE_KEY = 'invoorbit_pro_license';
+  var CLIENTS_STORAGE_KEY = 'invoorbit_clients';
+  var TEMPLATES_STORAGE_KEY = 'invoorbit_templates';
+  var FREE_CLIENT_LIMIT = 1;
+  var FREE_TEMPLATE_LIMIT = 1;
+  var BATCH_MAX = 50;
+  var PRO_RECHECK_MS = 7 * 24 * 60 * 60 * 1000;
   var CURRENCIES = [
     { code: 'USD', symbol: '$' }, { code: 'EUR', symbol: '€' }, { code: 'GBP', symbol: '£' },
     { code: 'JPY', symbol: '¥' }, { code: 'KRW', symbol: '₩' }, { code: 'CAD', symbol: 'C$' },
@@ -66,6 +79,11 @@
   var pdfBusy = false;
   var toastTimer = null;
   var fontBytesCache = {};
+  var pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+  var revalidatedThisLoad = false;
+  var savedClients = [];
+  var savedTemplates = [];
+  var batchBusy = false;
 
   function num(v) {
     var n = parseFloat(v);
@@ -129,6 +147,19 @@
     var v = d[key];
     if (v == null) v = I18N.en[key];
     return v == null ? key : v;
+  }
+  function T(key, vars) {
+    var s = L(key);
+    if (vars) s = s.replace(/\{(\w+)\}/g, function (m, k) { return vars[k] != null ? String(vars[k]) : m; });
+    return s;
+  }
+
+  /* GA4 event helper — Consent Mode v2 default is set in <head>; gtag drops
+   * storage (cookieless) until the visitor accepts in the consent banner. */
+  function track(name, params) {
+    try {
+      if (typeof window.gtag === 'function') window.gtag('event', name, params || {});
+    } catch (e) { /* analytics must never break the tool */ }
   }
   function DL(key) {
     var ov = PRESET_LABELS[S.preset];
@@ -931,6 +962,8 @@
       var blob = new Blob([bytes], { type: 'application/pdf' });
       triggerDownload(blob, safeFileName(S.meta.number || PREFIX[S.docType]) + '.pdf');
       toast(L('toast_pdf_done'));
+      track('pdf_downloaded', { doc_type: S.docType, preset: S.preset, pro: !!pro.active });
+      if (S.docType === 'invoice') track('invoice_generated', { doc_type: 'invoice', preset: S.preset, pro: !!pro.active });
     } catch (err) {
       console.error('PDF generation failed', err);
       toast(L('toast_pdf_error'), true);
@@ -964,14 +997,10 @@
     toast(L('toast_json_saved'));
   }
 
-  function importJsonText(text) {
-    var data;
-    try { data = JSON.parse(text); } catch (e) { throw new Error('parse'); }
-    if (!data || typeof data !== 'object') throw new Error('shape');
-    var st = data.state && typeof data.state === 'object' ? data.state : data;
+  function stateFromObject(st, fallbackLang) {
     if (!st || typeof st !== 'object' || DOC_TYPES.indexOf(st.docType) < 0 || !st.meta || !st.business || !st.client || !Array.isArray(st.items)) throw new Error('shape');
     var next = {
-      lang: LANGS.indexOf(st.lang) >= 0 ? st.lang : S.lang,
+      lang: LANGS.indexOf(st.lang) >= 0 ? st.lang : (fallbackLang || S.lang),
       docType: st.docType,
       preset: ['global', 'kr', 'jp', 'eu'].indexOf(st.preset) >= 0 ? st.preset : 'global',
       theme: /^#[0-9a-fA-F]{6}$/.test(st.theme || '') ? st.theme : DEFAULT_THEME,
@@ -992,8 +1021,18 @@
     };
     if (!next.items.length) next.items = [{ desc: '', qty: 1, price: 0 }];
     if (!CURRENCIES.some(function (c) { return c.code === next.meta.currency; })) next.meta.currency = PRESETS[next.preset].currency;
+    return next;
+  }
+
+  function importJsonText(text) {
+    var data;
+    try { data = JSON.parse(text); } catch (e) { throw new Error('parse'); }
+    if (!data || typeof data !== 'object') throw new Error('shape');
+    var st = data.state && typeof data.state === 'object' ? data.state : data;
+    var next = stateFromObject(st, S.lang);
     S = next;
     applyI18n();
+    applyProState();
     syncForm();
     renderPreview();
   }
@@ -1184,6 +1223,7 @@
     syncForm();
     renderPreview();
     toast(L('toast_quote_converted'));
+    track('quote_converted', { preset: S.preset, pro: !!pro.active, number: S.meta.number });
   }
 
   function convertInvoiceToReceipt() {
@@ -1197,6 +1237,7 @@
     syncForm();
     renderPreview();
     toast(L('toast_receipt_created'));
+    track('receipt_created', { preset: S.preset, pro: !!pro.active, number: S.meta.number });
   }
 
   function loadSample() {
@@ -1251,6 +1292,7 @@
     if (LANGS.indexOf(lang) < 0) lang = 'en';
     S.lang = lang;
     applyI18n();
+    applyProState();
     syncForm();
     renderPreview();
   }
@@ -1300,6 +1342,490 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /*  Pro license (Gumroad) + local address book + templates + batch    */
+  /* ------------------------------------------------------------------ */
+
+  function newId() { return 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+
+  function readStore(key, fallback) {
+    try {
+      var raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      var v = JSON.parse(raw);
+      return v == null ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+  function writeStore(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+  }
+
+  /* ---------- Gumroad license ---------- */
+
+  function maskKey(key) {
+    var k = String(key || '');
+    if (k.length <= 8) return '••••';
+    return k.slice(0, 4) + '…' + k.slice(-4);
+  }
+
+  function readStoredLicense() {
+    try {
+      var raw = localStorage.getItem(PRO_STORAGE_KEY);
+      if (!raw) return null;
+      var d = JSON.parse(raw);
+      if (d && typeof d.key === 'string' && d.key && d.productId === GUMROAD_PRODUCT_ID) return d;
+    } catch (e) { /* corrupt or blocked storage */ }
+    return null;
+  }
+
+  function persistLicense() {
+    try {
+      localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify({
+        key: pro.key, productId: GUMROAD_PRODUCT_ID, email: pro.email || '',
+        activatedAt: pro.activatedAt, checkedAt: pro.checkedAt
+      }));
+    } catch (e) { /* private mode — Pro stays active for this tab only */ }
+  }
+
+  async function verifyLicenseWithGumroad(key, productId) {
+    var body = new URLSearchParams();
+    body.set('product_id', productId || GUMROAD_PRODUCT_ID);
+    body.set('license_key', key);
+    body.set('increment_uses_count', 'false');
+    var res = await fetch(GUMROAD_VERIFY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    });
+    var data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    return { status: res.status, data: data };
+  }
+
+  function licensePurchaseProblem(p) {
+    if (!p) return null;
+    if (p.refunded) return L('pro_err_refunded');
+    if (p.chargebacked) return L('pro_err_chargeback');
+    if (p.disputed) return L('pro_err_disputed');
+    if (p.product_id && p.product_id !== GUMROAD_PRODUCT_ID) return L('pro_err_other_product');
+    return null;
+  }
+
+  function setLicenseStatus(message, kind) {
+    if (!els.licenseStatus) return;
+    els.licenseStatus.textContent = message || '';
+    els.licenseStatus.className = 'license-status' + (kind ? ' is-' + kind : '');
+  }
+
+  function applyProState() {
+    var on = !!pro.active;
+    document.body.classList.toggle('pro-active', on);
+    if (els.proState) {
+      els.proState.textContent = on ? T('pro_state_active', { key: maskKey(pro.key) }) : L('pro_state_free');
+      els.proState.classList.toggle('is-active', on);
+    }
+    if (els.proActivateBtn) els.proActivateBtn.textContent = on ? L('pro_btn_manage') : L('pro_activate_btn');
+    if (els.modalActivate) els.modalActivate.hidden = on;
+    if (els.modalActive) els.modalActive.hidden = !on;
+    if (els.modalActiveKey) {
+      els.modalActiveKey.textContent = on
+        ? ('License: ' + maskKey(pro.key) + (pro.email ? ' · ' + pro.email : '') + (pro.activatedAt ? ' · activated ' + new Date(pro.activatedAt).toLocaleDateString() : ''))
+        : '';
+    }
+  }
+
+  async function activateLicense(rawKey) {
+    var key = String(rawKey || '').trim();
+    if (!key) { setLicenseStatus(L('pro_err_empty'), 'error'); return; }
+    if (key.length < 8) { setLicenseStatus(L('pro_err_short'), 'error'); return; }
+    setLicenseStatus(L('pro_verifying'), 'pending');
+    if (els.btnActivate) els.btnActivate.disabled = true;
+    try {
+      var res = await verifyLicenseWithGumroad(key);
+      var data = res.data;
+      if (data && data.success === true) {
+        var p = data.purchase || {};
+        var problem = licensePurchaseProblem(p);
+        if (problem) {
+          setLicenseStatus(problem, 'error');
+          track('pro_activate', { result: 'inactive' });
+          return;
+        }
+        var now = Date.now();
+        pro = { active: true, key: key, email: p.email || '', activatedAt: now, checkedAt: now };
+        persistLicense();
+        applyProState();
+        setLicenseStatus(L('pro_ok_activated'), 'success');
+        toast(L('pro_toast_activated'));
+        track('pro_activate', { result: 'success' });
+        if (els.licenseKeyInput) els.licenseKeyInput.value = '';
+      } else {
+        setLicenseStatus(L('pro_err_invalid'), 'error');
+        track('pro_activate', { result: 'invalid' });
+      }
+    } catch (e) {
+      setLicenseStatus(L('pro_err_network'), 'error');
+      track('pro_activate', { result: 'error' });
+    } finally {
+      if (els.btnActivate) els.btnActivate.disabled = false;
+    }
+  }
+
+  function deactivatePro(silent) {
+    pro = { active: false, key: '', email: '', activatedAt: 0, checkedAt: 0 };
+    try { localStorage.removeItem(PRO_STORAGE_KEY); } catch (e) { /* ignore */ }
+    applyProState();
+    setLicenseStatus('', '');
+    if (!silent) {
+      toast(L('pro_toast_deactivated'));
+      track('pro_deactivate', {});
+    }
+  }
+
+  async function revalidateLicense() {
+    if (!pro.active || revalidatedThisLoad) return;
+    revalidatedThisLoad = true;
+    try {
+      var res = await verifyLicenseWithGumroad(pro.key);
+      var data = res.data;
+      if (data && data.success === true) {
+        var problem = licensePurchaseProblem(data.purchase || {});
+        if (problem) { deactivatePro(true); toast(problem); return; }
+        pro.checkedAt = Date.now();
+        persistLicense();
+      } else if (data && data.success === false) {
+        deactivatePro(true);
+        toast(L('pro_revalidate_invalid'));
+      }
+    } catch (e) { /* offline — keep the locally verified license */ }
+  }
+
+  function initPro() {
+    var stored = readStoredLicense();
+    if (stored) {
+      pro = { active: true, key: stored.key, email: stored.email || '', activatedAt: stored.activatedAt || 0, checkedAt: stored.checkedAt || 0 };
+    }
+    applyProState();
+    if (pro.active && Date.now() - (pro.checkedAt || 0) > PRO_RECHECK_MS) revalidateLicense();
+  }
+
+  function openProModal(source, gateMsg) {
+    if (!els.proModal) return;
+    els.proModal.hidden = false;
+    if (els.proGateNote) {
+      if (gateMsg) { els.proGateNote.textContent = gateMsg; els.proGateNote.hidden = false; }
+      else { els.proGateNote.textContent = ''; els.proGateNote.hidden = true; }
+    }
+    setLicenseStatus('', '');
+    applyProState();
+    if (!pro.active && els.licenseKeyInput) setTimeout(function () { try { els.licenseKeyInput.focus(); } catch (e) { /* noop */ } }, 60);
+  }
+
+  function closeProModal() {
+    if (els.proModal) els.proModal.hidden = true;
+  }
+
+  /* ---------- Client address book (free: 1, Pro: unlimited) ---------- */
+
+  function normalizeClient(c) {
+    return {
+      name: String(c && c.name || ''), contact: String(c && c.contact || ''),
+      regNo: String(c && c.regNo || ''), email: String(c && c.email || ''),
+      phone: String(c && c.phone || ''), address: String(c && c.address || '')
+    };
+  }
+
+  function loadStoredClients() {
+    var arr = readStore(CLIENTS_STORAGE_KEY, []);
+    savedClients = Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x === 'object' && x.name; }).map(function (x) {
+      var c = normalizeClient(x);
+      c.id = String(x.id || newId());
+      return c;
+    }) : [];
+  }
+
+  function renderClients() {
+    if (!els.clientChips) return;
+    els.clientChips.textContent = '';
+    if (els.clientEmpty) els.clientEmpty.hidden = savedClients.length > 0;
+    savedClients.forEach(function (c) {
+      var chip = document.createElement('span');
+      chip.className = 'saved-chip';
+      chip.dataset.id = c.id;
+      var load = document.createElement('button');
+      load.type = 'button'; load.className = 'chip-load'; load.textContent = c.name;
+      load.setAttribute('aria-label', T('clients_load_aria', { name: c.name }));
+      load.addEventListener('click', function () { loadClient(c.id); });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'chip-del'; del.textContent = '✕';
+      del.setAttribute('aria-label', T('clients_delete_aria', { name: c.name }));
+      del.addEventListener('click', function () { deleteClient(c.id); });
+      chip.appendChild(load); chip.appendChild(del);
+      els.clientChips.appendChild(chip);
+    });
+  }
+
+  function saveCurrentClient() {
+    var c = normalizeClient(S.client);
+    if (!c.name.trim()) { toast(L('client_name_required'), true); return; }
+    var existing = null;
+    for (var i = 0; i < savedClients.length; i++) {
+      if (savedClients[i].name.toLowerCase() === c.name.trim().toLowerCase()) { existing = savedClients[i]; break; }
+    }
+    if (existing) {
+      existing.name = c.name.trim(); existing.contact = c.contact; existing.regNo = c.regNo;
+      existing.email = c.email; existing.phone = c.phone; existing.address = c.address;
+      writeStore(CLIENTS_STORAGE_KEY, savedClients);
+      renderClients();
+      toast(L('client_saved_toast'));
+      track('client_saved', { pro: !!pro.active, updated: true, count: savedClients.length });
+      return;
+    }
+    if (!pro.active && savedClients.length >= FREE_CLIENT_LIMIT) {
+      track('pro_gate_click', { feature: 'clients' });
+      openProModal('clients', L('pro_gate_clients'));
+      return;
+    }
+    c.name = c.name.trim(); c.id = newId();
+    savedClients.push(c);
+    writeStore(CLIENTS_STORAGE_KEY, savedClients);
+    renderClients();
+    toast(L('client_saved_toast'));
+    track('client_saved', { pro: !!pro.active, count: savedClients.length });
+  }
+
+  function loadClient(id) {
+    var c = null;
+    for (var i = 0; i < savedClients.length; i++) if (savedClients[i].id === id) c = savedClients[i];
+    if (!c) return;
+    S.client = normalizeClient(c);
+    syncForm();
+    renderPreview();
+    toast(L('client_loaded_toast'));
+    track('client_loaded', { pro: !!pro.active });
+  }
+
+  function deleteClient(id) {
+    savedClients = savedClients.filter(function (x) { return x.id !== id; });
+    writeStore(CLIENTS_STORAGE_KEY, savedClients);
+    renderClients();
+    toast(L('client_deleted_toast'));
+  }
+
+  /* ---------- Recurring templates (free: 1, Pro: unlimited) ---------- */
+
+  function templateFromState() {
+    return {
+      docType: S.docType, preset: S.preset, theme: S.theme,
+      items: S.items.map(function (it) { return { desc: it.desc || '', qty: num(it.qty), price: num(it.price) }; }),
+      discount: { mode: S.discount.mode, value: num(S.discount.value) },
+      tax: { rate: num(S.tax.rate), reverseCharge: !!S.tax.reverseCharge },
+      payment: S.payment || '', notes: S.notes || ''
+    };
+  }
+
+  function normalizeTemplate(x) {
+    return {
+      id: String(x.id || newId()),
+      name: String(x.name || ''),
+      docType: DOC_TYPES.indexOf(x.docType) >= 0 ? x.docType : 'invoice',
+      preset: ['global', 'kr', 'jp', 'eu'].indexOf(x.preset) >= 0 ? x.preset : 'global',
+      theme: /^#[0-9a-fA-F]{6}$/.test(x.theme || '') ? x.theme : DEFAULT_THEME,
+      items: (Array.isArray(x.items) ? x.items : []).filter(function (it) { return it && typeof it === 'object'; }).map(function (it) {
+        return { desc: String(it.desc == null ? '' : it.desc), qty: num(it.qty), price: num(it.price) };
+      }),
+      discount: { mode: x.discount && ['none', 'percent', 'amount'].indexOf(x.discount.mode) >= 0 ? x.discount.mode : 'none', value: num(x.discount && x.discount.value) },
+      tax: { rate: num(x.tax && x.tax.rate), reverseCharge: !!(x.tax && x.tax.reverseCharge) },
+      payment: String(x.payment == null ? '' : x.payment),
+      notes: String(x.notes == null ? '' : x.notes)
+    };
+  }
+
+  function loadStoredTemplates() {
+    var arr = readStore(TEMPLATES_STORAGE_KEY, []);
+    savedTemplates = Array.isArray(arr) ? arr.filter(function (x) { return x && typeof x === 'object' && Array.isArray(x.items); }).map(normalizeTemplate) : [];
+  }
+
+  function renderTemplates() {
+    if (!els.templateChips) return;
+    els.templateChips.textContent = '';
+    if (els.templateEmpty) els.templateEmpty.hidden = savedTemplates.length > 0;
+    savedTemplates.forEach(function (t) {
+      var chip = document.createElement('span');
+      chip.className = 'saved-chip';
+      chip.dataset.id = t.id;
+      var load = document.createElement('button');
+      load.type = 'button'; load.className = 'chip-load'; load.textContent = t.name;
+      load.setAttribute('aria-label', T('templates_load_aria', { name: t.name }));
+      load.addEventListener('click', function () { loadTemplate(t.id); });
+      var del = document.createElement('button');
+      del.type = 'button'; del.className = 'chip-del'; del.textContent = '✕';
+      del.setAttribute('aria-label', T('templates_delete_aria', { name: t.name }));
+      del.addEventListener('click', function () { deleteTemplate(t.id); });
+      chip.appendChild(load); chip.appendChild(del);
+      els.templateChips.appendChild(chip);
+    });
+  }
+
+  function saveTemplate() {
+    var name = els.templateNameInput ? String(els.templateNameInput.value || '').trim() : '';
+    if (!name) {
+      name = (S.items[0] && S.items[0].desc) ? String(S.items[0].desc) : (S.meta.number || L('templates_title'));
+    }
+    if (!pro.active && savedTemplates.length >= FREE_TEMPLATE_LIMIT) {
+      track('pro_gate_click', { feature: 'templates' });
+      openProModal('templates', L('pro_gate_templates'));
+      return;
+    }
+    var tpl = templateFromState();
+    tpl.id = newId();
+    tpl.name = name;
+    savedTemplates.unshift(tpl);
+    writeStore(TEMPLATES_STORAGE_KEY, savedTemplates);
+    renderTemplates();
+    if (els.templateNameInput) els.templateNameInput.value = '';
+    toast(L('template_saved_toast'));
+    track('template_saved', { pro: !!pro.active, count: savedTemplates.length });
+  }
+
+  function loadTemplate(id) {
+    var t = null;
+    for (var i = 0; i < savedTemplates.length; i++) if (savedTemplates[i].id === id) t = savedTemplates[i];
+    if (!t) return;
+    S.docType = t.docType;
+    S.preset = t.preset;
+    S.theme = t.theme;
+    S.items = t.items.map(function (it) { return { desc: it.desc, qty: it.qty, price: it.price }; });
+    if (!S.items.length) S.items = [{ desc: '', qty: 1, price: 0 }];
+    S.discount = { mode: t.discount.mode, value: t.discount.value };
+    S.tax = { rate: t.tax.rate, reverseCharge: !!t.tax.reverseCharge };
+    S.payment = t.payment;
+    S.notes = t.notes;
+    S.meta.number = replacePrefix(S.meta.number, PREFIX[S.docType]);
+    S.meta.currency = PRESETS[t.preset].currency;
+    syncForm();
+    renderPreview();
+    toast(L('template_loaded_toast'));
+    track('template_loaded', { pro: !!pro.active });
+  }
+
+  function deleteTemplate(id) {
+    savedTemplates = savedTemplates.filter(function (x) { return x.id !== id; });
+    writeStore(TEMPLATES_STORAGE_KEY, savedTemplates);
+    renderTemplates();
+    toast(L('template_deleted_toast'));
+  }
+
+  /* ---------- Batch invoices → one ZIP (Pro) ---------- */
+
+  var CRC_TABLE = null;
+  function crc32(u8) {
+    if (!CRC_TABLE) {
+      CRC_TABLE = new Uint32Array(256);
+      for (var n = 0; n < 256; n++) {
+        var c = n;
+        for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        CRC_TABLE[n] = c >>> 0;
+      }
+    }
+    var crc = 0xFFFFFFFF;
+    for (var i = 0; i < u8.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ u8[i]) & 0xFF];
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+  function strBytes(s) { return new TextEncoder().encode(s); }
+
+  function buildZip(entries) {
+    var chunks = [];
+    var central = [];
+    var offset = 0;
+    var now = new Date();
+    var dosTime = ((now.getHours() & 31) << 11) | ((now.getMinutes() & 63) << 5) | ((now.getSeconds() >> 1) & 31);
+    var dosDate = (((now.getFullYear() - 1980) & 127) << 9) | (((now.getMonth() + 1) & 15) << 5) | (now.getDate() & 31);
+    function u16(n) { return [n & 255, (n >>> 8) & 255]; }
+    function u32(n) { return [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255]; }
+    entries.forEach(function (e) {
+      var nameBytes = strBytes(e.name);
+      var crc = crc32(e.data);
+      var local = new Uint8Array([0x50, 0x4b, 0x03, 0x04].concat(
+        u16(20), u16(0), u16(0), u16(dosTime), u16(dosDate), u32(crc),
+        u32(e.data.length), u32(e.data.length), u16(nameBytes.length), u16(0)));
+      chunks.push(local, nameBytes, e.data);
+      central.push({ nameBytes: nameBytes, crc: crc, size: e.data.length, offset: offset });
+      offset += local.length + nameBytes.length + e.data.length;
+    });
+    var cdStart = offset;
+    var cdSize = 0;
+    central.forEach(function (c) {
+      var cd = new Uint8Array([0x50, 0x4b, 0x01, 0x02].concat(
+        u16(20), u16(20), u16(0), u16(0), u16(dosTime), u16(dosDate), u32(c.crc),
+        u32(c.size), u32(c.size), u16(c.nameBytes.length), u16(0), u16(0), u16(0), u16(0), u32(0), u32(c.offset)));
+      chunks.push(cd, c.nameBytes);
+      cdSize += cd.length + c.nameBytes.length;
+    });
+    var end = new Uint8Array([0x50, 0x4b, 0x05, 0x06].concat(
+      u16(0), u16(0), u16(central.length), u16(central.length), u32(cdSize), u32(cdStart), u16(0)));
+    chunks.push(end);
+    return new Blob(chunks, { type: 'application/zip' });
+  }
+
+  function batchNamesList() {
+    return String(els.batchNames ? els.batchNames.value : '')
+      .split(/\r?\n/).map(function (s) { return s.trim(); }).filter(Boolean).slice(0, BATCH_MAX);
+  }
+
+  async function runBatchZip() {
+    if (batchBusy) return;
+    if (!pro.active) {
+      track('pro_gate_click', { feature: 'batch' });
+      openProModal('batch', L('pro_gate_batch'));
+      return;
+    }
+    var names = batchNamesList();
+    if (!names.length) { toast(L('batch_empty_toast'), true); return; }
+    batchBusy = true;
+    if (els.batchZipBtn) els.batchZipBtn.disabled = true;
+    if (els.batchStatus) els.batchStatus.textContent = L('batch_downloading');
+    var prevS = S;
+    try {
+      var base = serializeState();
+      base.lang = prevS.lang;
+      var entries = [];
+      var manifestFiles = [];
+      var runningNumber = prevS.meta.number;
+      for (var i = 0; i < names.length; i++) {
+        var st = JSON.parse(JSON.stringify(base));
+        st.client = { name: names[i], contact: '', regNo: '', email: '', phone: '', address: '' };
+        if (i > 0) runningNumber = incrementNumber(runningNumber);
+        st.meta.number = runningNumber;
+        S = stateFromObject(st, prevS.lang);
+        var bytes = await buildPdf();
+        var fname = safeFileName(S.meta.number) + '.pdf';
+        entries.push({ name: fname, data: bytes });
+        manifestFiles.push({ file: fname, client: names[i], number: S.meta.number });
+      }
+      var manifest = {
+        app: 'InvoOrbit', type: 'batch', docType: prevS.docType, preset: prevS.preset,
+        createdAt: new Date().toISOString(), count: entries.length, files: manifestFiles
+      };
+      entries.push({ name: 'manifest.json', data: strBytes(JSON.stringify(manifest, null, 2)) });
+      var zip = buildZip(entries);
+      triggerDownload(zip, 'invoorbit-batch.zip');
+      var msg = T('batch_done_toast', { count: entries.length - 1 });
+      if (els.batchStatus) els.batchStatus.textContent = msg;
+      toast(msg);
+      track('batch_zip_downloaded', { count: entries.length - 1, doc_type: prevS.docType, preset: prevS.preset });
+      track('invoice_generated', { batch: true, count: entries.length - 1, doc_type: prevS.docType, preset: prevS.preset, pro: true });
+    } catch (err) {
+      console.error('Batch ZIP failed', err);
+      toast(L('batch_error_toast'), true);
+      if (els.batchStatus) els.batchStatus.textContent = '';
+    } finally {
+      S = prevS;
+      batchBusy = false;
+      if (els.batchZipBtn) els.batchZipBtn.disabled = false;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /*  Wiring                                                            */
   /* ------------------------------------------------------------------ */
 
@@ -1317,7 +1843,11 @@
       'clientEmail', 'clientPhone', 'clientAddress',
       'itemsList', 'addItemBtn', 'discountMode', 'discountValue', 'taxRateLabel', 'taxRateInput',
       'reverseChargeRow', 'reverseChargeInput', 'paidWrap', 'paidInput', 'paymentInput', 'notesInput',
-      'jsonExportBtn', 'jsonImportBtn', 'jsonInput', 'docPreview', 'toast'];
+      'jsonExportBtn', 'jsonImportBtn', 'jsonInput', 'docPreview', 'toast',
+      'proBuyBtn', 'proActivateBtn', 'proState', 'proModal', 'proModalClose', 'modalBuyBtn', 'proGateNote',
+      'modalActivate', 'modalActive', 'modalActiveKey', 'licenseKeyInput', 'btnActivate', 'btnDeactivate', 'licenseStatus',
+      'saveClientBtn', 'clientChips', 'clientEmpty', 'saveTemplateBtn', 'templateNameInput', 'templateChips', 'templateEmpty',
+      'batchNames', 'batchZipBtn', 'batchStatus'];
     ids.forEach(function (id) { els[id] = $(id); });
   }
 
@@ -1432,6 +1962,33 @@
       }).catch(function () { toast(L('toast_json_error'), true); })
         .finally(function () { els.jsonInput.value = ''; });
     });
+
+    /* Pro license modal + Gumroad CTA tracking */
+    if (els.proModal) {
+      els.proModal.addEventListener('click', function (e) { if (e.target === els.proModal) closeProModal(); });
+    }
+    if (els.proModalClose) els.proModalClose.addEventListener('click', closeProModal);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && els.proModal && !els.proModal.hidden) closeProModal();
+    });
+    document.querySelectorAll('[data-open-pro]').forEach(function (b) {
+      b.addEventListener('click', function () { openProModal('section'); });
+    });
+    document.querySelectorAll('[data-pro-buy]').forEach(function (a) {
+      a.addEventListener('click', function () { track('pro_cta_click', { placement: a.getAttribute('data-pro-buy') || 'link' }); });
+    });
+    if (els.btnActivate) els.btnActivate.addEventListener('click', function () {
+      activateLicense(els.licenseKeyInput ? els.licenseKeyInput.value : '');
+    });
+    if (els.licenseKeyInput) els.licenseKeyInput.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); activateLicense(els.licenseKeyInput.value); }
+    });
+    if (els.btnDeactivate) els.btnDeactivate.addEventListener('click', function () { deactivatePro(false); });
+
+    /* Client address book, templates, batch invoices */
+    if (els.saveClientBtn) els.saveClientBtn.addEventListener('click', saveCurrentClient);
+    if (els.saveTemplateBtn) els.saveTemplateBtn.addEventListener('click', saveTemplate);
+    if (els.batchZipBtn) els.batchZipBtn.addEventListener('click', runBatchZip);
   }
 
   function init() {
@@ -1442,6 +1999,11 @@
     applyI18n();
     syncForm();
     renderPreview();
+    loadStoredClients();
+    loadStoredTemplates();
+    renderClients();
+    renderTemplates();
+    initPro();
 
     // Debug / test hooks (no effect on normal use)
     window.__invoorbit = {
@@ -1457,7 +2019,24 @@
       loadSample: loadSample,
       clearAll: clearAll,
       exportJson: exportJson,
-      importJsonText: importJsonText
+      importJsonText: importJsonText,
+      getPro: function () { return pro; },
+      openProModal: openProModal,
+      closeProModal: closeProModal,
+      activateLicense: activateLicense,
+      deactivatePro: deactivatePro,
+      saveCurrentClient: saveCurrentClient,
+      loadClient: loadClient,
+      deleteClient: deleteClient,
+      getClients: function () { return savedClients; },
+      saveTemplate: saveTemplate,
+      loadTemplate: loadTemplate,
+      deleteTemplate: deleteTemplate,
+      getTemplates: function () { return savedTemplates; },
+      runBatchZip: runBatchZip,
+      buildZip: buildZip,
+      maskKey: maskKey,
+      renderPreview: renderPreview
     };
   }
 

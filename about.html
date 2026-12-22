@@ -3,19 +3,39 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('invoorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-NH58LG9YX4');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NH58LG9YX4"></script>
 <title>About — InvoOrbit Local Invoice Generator</title>
 <meta name="description" content="About InvoOrbit: a free, 100% browser-local invoice, quote, receipt and purchase order generator with country tax formats and vector PDF export." />
-<link rel="canonical" href="https://runlocaltools.com/InvoOrbit/about.html" />
-<link rel="alternate" hreflang="en" href="https://runlocaltools.com/InvoOrbit/about.html" />
-<link rel="alternate" hreflang="x-default" href="https://runlocaltools.com/InvoOrbit/about.html" />
+<link rel="canonical" href="https://invoorbit.runlocaltools.com/about.html" />
+<link rel="alternate" hreflang="en" href="https://invoorbit.runlocaltools.com/about.html" />
+<link rel="alternate" hreflang="x-default" href="https://invoorbit.runlocaltools.com/about.html" />
 <meta name="robots" content="index, follow" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="InvoOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="About InvoOrbit" />
 <meta property="og:description" content="A free local invoice, quote, receipt and purchase order generator that never uploads your client data." />
-<meta property="og:url" content="https://runlocaltools.com/InvoOrbit/about.html" />
-<meta property="og:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<meta property="og:url" content="https://invoorbit.runlocaltools.com/about.html" />
+<meta property="og:image" content="https://invoorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
 </head>
@@ -51,10 +71,11 @@
       <li><strong>Clean vector PDF</strong> — A4 document built with pdf-lib on your device. No watermark, no InvoOrbit branding, no server.</li>
       <li><strong>Local backup</strong> — save the whole document as a JSON file and restore it any time.</li>
       <li><strong>Five languages</strong> — English, 한국어, 日本語, Español and Deutsch.</li>
+      <li><strong>InvoOrbit Pro ($9 once)</strong> — batch invoices as a single ZIP, unlimited saved clients in the local address book and unlimited recurring templates. The free tool stays free and unlimited.</li>
     </ul>
 
     <h2>How it stays private</h2>
-    <p>There is no backend. All text, numbers, logos and fonts are processed in the tab you have open. PDFs are generated with pdf-lib and Korean/Japanese text is embedded using open-licensed fonts (NanumGothic and M PLUS 1p) served from this site itself. There are no cookies, no localStorage and no third-party scripts.</p>
+    <p>There is no backend. All text, numbers, logos and fonts are processed in the tab you have open. PDFs are generated with pdf-lib and Korean/Japanese text is embedded using open-licensed fonts (NanumGothic and M PLUS 1p) served from this site itself. Invoices are never uploaded. We use Google Analytics 4 only with your consent (Consent Mode v2 default: denied) to count page visits; a Pro license key is verified directly with Gumroad. Saved clients, templates, your cookie choice and the Pro license live in your browser’s localStorage and never reach us. See the <a href="privacy.html">privacy policy</a>.</p>
 
     <h2>Honest limits</h2>
     <ul>
@@ -67,6 +88,7 @@
     <p>Built with <a href="https://github.com/Hopding/pdf-lib">pdf-lib</a> (MIT), <a href="https://github.com/Hopding/fontkit">@pdf-lib/fontkit</a> (MIT), <a href="https://fonts.google.com/specimen/Nanum+Gothic">NanumGothic</a> (SIL OFL 1.1) and <a href="https://fonts.google.com/specimen/M+PLUS+1p">M PLUS 1p</a> (SIL OFL 1.1). Full notices are in <a href="THIRD_PARTY_LICENSES.md">THIRD_PARTY_LICENSES.md</a>.</p>
 
     <p style="margin-top:26px;"><a class="btn-primary" href="index.html#tool">Create a document</a></p>
+    <p style="margin-top:18px;" class="small">Guides: <a href="free-invoice-generator.html">Free invoice generator</a> · <a href="estimate-to-invoice.html">Estimate to invoice</a> · <a href="korean-invoice-generator.html">Korean invoice (청구서)</a> · <a href="japanese-invoice-generator.html">Japanese invoice (請求書)</a></p>
   </div>
 </main>
 
@@ -77,6 +99,16 @@
       <div class="footer-links"><a href="index.html#tool">Create a document</a><a href="faq.html">FAQ</a><a href="about.html">About</a><a href="privacy.html">Privacy</a><a href="https://runlocaltools.com/">RunLocalTools</a></div>
     </div>
   </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
+  </div>
 </footer>
 <script>
   (function(){
@@ -84,5 +116,6 @@
     if (t && n) t.addEventListener('click', function(){ var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o ? 'true' : 'false'); });
   })();
 </script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>

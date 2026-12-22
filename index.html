@@ -3,26 +3,46 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<!-- Google Consent Mode v2 + Google tag (gtag.js) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('consent', 'default', {
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+    analytics_storage: 'denied',
+    wait_for_update: 500
+  });
+  try {
+    if (localStorage.getItem('invoorbit_consent') === 'granted') {
+      gtag('consent', 'update', { analytics_storage: 'granted' });
+    }
+  } catch (e) {}
+  gtag('js', new Date());
+  gtag('config', 'G-NH58LG9YX4');
+</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-NH58LG9YX4"></script>
 <title>InvoOrbit — Free Local Invoice, Quote, Receipt &amp; Purchase Order Generator (No Upload, No Watermark)</title>
 <meta name="description" content="Create an invoice, quote, receipt or purchase order in your browser and download a clean vector PDF. Korean, Japanese and EU VAT tax formats, live totals, logo and color theme. 100% local — no upload, no sign-up, no watermark." />
-<link rel="canonical" href="https://runlocaltools.com/InvoOrbit/" />
-<link rel="alternate" hreflang="en" href="https://runlocaltools.com/InvoOrbit/" />
-<link rel="alternate" hreflang="x-default" href="https://runlocaltools.com/InvoOrbit/" />
+<link rel="canonical" href="https://invoorbit.runlocaltools.com/" />
+<link rel="alternate" hreflang="en" href="https://invoorbit.runlocaltools.com/" />
+<link rel="alternate" hreflang="x-default" href="https://invoorbit.runlocaltools.com/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="theme-color" content="#070b16" />
 <meta property="og:site_name" content="InvoOrbit" />
 <meta property="og:type" content="website" />
 <meta property="og:title" content="InvoOrbit — Free Local Invoice, Quote, Receipt &amp; PO Generator" />
 <meta property="og:description" content="Invoice, quote, receipt & purchase order generator that runs 100% in your browser. Country tax formats, vector PDF, no upload, no watermark." />
-<meta property="og:url" content="https://runlocaltools.com/InvoOrbit/" />
-<meta property="og:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<meta property="og:url" content="https://invoorbit.runlocaltools.com/" />
+<meta property="og:image" content="https://invoorbit.runlocaltools.com/assets/og-image.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="InvoOrbit — local invoice, quote, receipt and purchase order generator" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="InvoOrbit — Free Local Invoice, Quote, Receipt &amp; PO Generator" />
 <meta name="twitter:description" content="Invoice, quote, receipt & purchase order generator that runs 100% in your browser. No upload, no watermark." />
-<meta name="twitter:image" content="https://runlocaltools.com/InvoOrbit/assets/og-image.png" />
+<meta name="twitter:image" content="https://invoorbit.runlocaltools.com/assets/og-image.png" />
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
 <link rel="stylesheet" href="assets/style.css" />
 <script type="application/ld+json">
@@ -31,15 +51,15 @@
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://runlocaltools.com/InvoOrbit/#website",
+      "@id": "https://invoorbit.runlocaltools.com/#website",
       "name": "InvoOrbit",
-      "url": "https://runlocaltools.com/InvoOrbit/",
+      "url": "https://invoorbit.runlocaltools.com/",
       "description": "Free in-browser invoice, quote, receipt and purchase order generator — nothing is uploaded."
     },
     {
       "@type": "WebApplication",
       "name": "InvoOrbit — Local Invoice, Quote, Receipt & Purchase Order Generator",
-      "url": "https://runlocaltools.com/InvoOrbit/",
+      "url": "https://invoorbit.runlocaltools.com/",
       "applicationCategory": "BusinessApplication",
       "operatingSystem": "Any (web browser)",
       "browserRequirements": "Modern browser with JavaScript and Canvas (Chrome, Edge, Firefox, Safari)",
@@ -59,7 +79,7 @@
     },
     {
       "@type": "FAQPage",
-      "@id": "https://runlocaltools.com/InvoOrbit/#faq",
+      "@id": "https://invoorbit.runlocaltools.com/#faq",
       "mainEntity": [
         {
           "@type": "Question",
@@ -88,8 +108,8 @@
         },
         {
           "@type": "Question",
-          "name": "What will InvoOrbit Pro include?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited." }
+          "name": "What does InvoOrbit Pro include?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Pro is a one-time $9 lifetime license: batch invoices (one set of items, one PDF per client, ZIP download), unlimited saved clients in the local address book (free: 1), unlimited recurring templates (free: 1) and license use across browsers. The free tool stays free and unlimited." }
         }
       ]
     }
@@ -114,6 +134,7 @@
       <a href="#why" data-i18n="nav_why">Why InvoOrbit</a>
       <a href="#presets" data-i18n="nav_presets">Tax formats</a>
       <a href="#pro" data-i18n="nav_pro">Pro</a>
+      <a href="#guides" data-i18n="nav_guides">Guides</a>
       <a href="faq.html" data-i18n="nav_faq">FAQ</a>
       <a href="about.html" data-i18n="nav_about">About</a>
       <a href="privacy.html" data-i18n="nav_privacy">Privacy</a>
@@ -258,6 +279,14 @@
                 <label><span data-i18n="c_phone">Phone</span><input id="clientPhone" type="tel" /></label>
                 <label class="full"><span data-i18n="c_address">Address</span><input id="clientAddress" type="text" /></label>
               </div>
+              <div class="saved-row" id="clientBookRow">
+                <div class="saved-head">
+                  <span class="small" data-i18n="clients_hint">Saved clients (local address book) — click one to fill the client fields.</span>
+                  <button type="button" class="btn-secondary btn-sm" id="saveClientBtn" data-i18n="clients_save">Save current client</button>
+                </div>
+                <div class="saved-chips" id="clientChips"></div>
+                <p class="small saved-empty" id="clientEmpty" data-i18n="clients_empty">No saved clients yet.</p>
+              </div>
             </section>
 
             <section class="panel-block">
@@ -328,6 +357,32 @@
                 </div>
               </div>
               <p class="small" style="margin:4px 0 4px;" data-i18n="backup_hint">Downloads your current document as a JSON file, or restores one you saved earlier. Nothing is stored on a server.</p>
+            </section>
+
+            <section class="panel-block" id="templatesBlock">
+              <div class="block-head">
+                <h2 data-i18n="templates_title">Recurring templates</h2>
+                <button type="button" class="btn-secondary btn-sm" id="saveTemplateBtn" data-i18n="templates_save">Save as template</button>
+              </div>
+              <p class="small" style="margin:4px 0 4px;" data-i18n="templates_hint">Saves the items, discount, tax, payment details, notes and accent color on this device for monthly invoices.</p>
+              <div class="template-name-row">
+                <input id="templateNameInput" type="text" autocomplete="off" data-i18n-placeholder="template_name_ph" placeholder="Template name (optional)" />
+              </div>
+              <div class="saved-chips" id="templateChips"></div>
+              <p class="small saved-empty" id="templateEmpty" data-i18n="templates_empty">No saved templates yet.</p>
+            </section>
+
+            <section class="panel-block" id="batchBlock">
+              <div class="block-head">
+                <h2 data-i18n="batch_title">Batch invoices</h2>
+                <span class="pro-tag">PRO</span>
+              </div>
+              <p class="small" style="margin:4px 0 4px;" data-i18n="batch_hint">Enter one client name per line. InvoOrbit creates one PDF per client with your current items and settings and downloads them as a single ZIP.</p>
+              <textarea id="batchNames" rows="3" data-i18n-placeholder="batch_ph" placeholder="Client A&#10;Client B&#10;Client C"></textarea>
+              <div class="batch-row">
+                <button type="button" class="btn-secondary btn-sm" id="batchZipBtn" data-i18n="batch_btn">Generate batch ZIP (Pro)</button>
+                <span class="batch-status" id="batchStatus" role="status"></span>
+              </div>
             </section>
           </div>
 
@@ -432,21 +487,37 @@
       <div class="pro-box">
         <div>
           <p class="section-kicker" data-i18n="pro_kicker">Pro</p>
-          <span class="pro-pill" data-i18n="pro_badge">$9 one-time · Planned</span>
+          <span class="pro-pill" data-i18n="pro_badge">$9 one-time · Lifetime</span>
           <h2 data-i18n="pro_title">InvoOrbit Pro</h2>
           <p class="muted" style="margin:0;" data-i18n="pro_lead">A one-time $9 upgrade for people who bill every month. Everything you see today stays free.</p>
           <ul class="pro-list">
-            <li data-i18n="pro1">Batch invoices: build one set of items and generate a PDF per client (ZIP)</li>
-            <li data-i18n="pro2">Recurring templates for monthly retainers</li>
-            <li data-i18n="pro3">Client &amp; item address book stored locally</li>
-            <li data-i18n="pro4">One license unlocks Pro on every browser you use</li>
+            <li data-i18n="pro1">Batch invoices: one set of items, one PDF per client, one ZIP download</li>
+            <li data-i18n="pro2">Unlimited saved clients in the local address book (free: 1)</li>
+            <li data-i18n="pro3">Unlimited recurring templates for monthly retainers (free: 1)</li>
+            <li data-i18n="pro4">One license key works on every browser and device you use</li>
           </ul>
         </div>
         <div class="pro-side">
-          <div class="pro-price">$9 <small data-i18n="pro_badge">$9 one-time · Planned</small></div>
-          <span class="soon-badge" data-i18n="pro_soon">Coming soon</span>
-          <p class="small" style="margin:0;" data-i18n="pro_note">Planned — not on sale yet. The free tool will remain free and unlimited.</p>
+          <div class="pro-price">$9 <small data-i18n="pro_badge_small">one-time · lifetime license</small></div>
+          <a class="btn-primary pro-buy" id="proBuyBtn" href="https://2chil.gumroad.com/l/invoorbit-pro" target="_blank" rel="noopener" data-pro-buy="section" data-i18n="pro_buy_btn">Buy InvoOrbit Pro — $9</a>
+          <button type="button" class="btn-secondary" id="proActivateBtn" data-open-pro="1" data-i18n="pro_activate_btn">Already bought? Activate license</button>
+          <p class="pro-state" id="proState" data-i18n="pro_state_free">Free plan · unlimited invoices &amp; PDFs</p>
+          <p class="small" style="margin:0;" data-i18n="pro_note">One-time payment. The free tool stays free and unlimited.</p>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="guides">
+    <div class="container">
+      <p class="section-kicker">Guides</p>
+      <h2 class="section-title">Invoice &amp; quote guides</h2>
+      <p class="section-lead">Short, practical guides for the documents people make with InvoOrbit.</p>
+      <div class="guide-grid">
+        <a class="guide-card" href="free-invoice-generator.html"><strong>Free invoice generator</strong><span>Make an invoice with no sign-up, no watermark and no upload.</span></a>
+        <a class="guide-card" href="estimate-to-invoice.html"><strong>Estimate to invoice</strong><span>Turn a quote or estimate into an invoice in one click.</span></a>
+        <a class="guide-card" href="korean-invoice-generator.html"><strong>Korean invoice (청구서)</strong><span>공급가액 · 부가세 10% · 합계금액 with 사업자등록번호.</span></a>
+        <a class="guide-card" href="japanese-invoice-generator.html"><strong>Japanese invoice (請求書)</strong><span>適格請求書 style with 登録番号, 消費税 and 合計.</span></a>
       </div>
     </div>
   </section>
@@ -470,12 +541,44 @@
         </details>
         <details>
           <summary data-i18n="faq_q4">What do I get with Pro?</summary>
-          <p>Pro is planned as a one-time $9 upgrade with batch invoices (one set of items, one PDF per client, ZIP download), recurring templates, a local client and item address book, and license use across browsers. It is not on sale yet; the free tool stays free and unlimited.</p>
+          <p>Pro is a one-time $9 lifetime license with batch invoices (one set of items, one PDF per client, ZIP download), unlimited saved clients and recurring templates (free: 1 each), and license use across browsers. The free tool stays free and unlimited.</p>
         </details>
       </div>
       <p style="margin-top:16px;"><a class="btn-secondary btn-sm" href="faq.html" data-i18n="faq_all">Read all FAQ</a></p>
     </div>
   </section>
+<!-- Pro license modal -->
+<div class="modal-backdrop" id="proModal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="proModalTitle">
+    <div class="modal-head">
+      <h3 id="proModalTitle" data-i18n="pro_modal_title">Unlock InvoOrbit Pro</h3>
+      <button type="button" class="icon-btn" id="proModalClose" data-i18n-aria="pro_close" aria-label="Close">✕</button>
+    </div>
+    <p class="pro-modal-lead" data-i18n="pro_modal_lead">One-time payment. One license key works on every browser and device you use.</p>
+    <p class="pro-gate-note" id="proGateNote" hidden></p>
+    <ul class="pro-list">
+      <li data-i18n="pro_modal_li1">Batch invoices — one PDF per client in a single ZIP download</li>
+      <li data-i18n="pro_modal_li2">Unlimited saved clients in the local address book (free: 1)</li>
+      <li data-i18n="pro_modal_li3">Unlimited recurring templates for monthly retainers (free: 1)</li>
+    </ul>
+    <div class="modal-buy-row">
+      <a class="btn-primary" id="modalBuyBtn" href="https://2chil.gumroad.com/l/invoorbit-pro" target="_blank" rel="noopener" data-pro-buy="modal" data-i18n="pro_buy_btn">Buy InvoOrbit Pro — $9</a>
+      <span class="small" data-i18n="pro_modal_buy_note">Secure checkout on Gumroad · card, PayPal &amp; local methods</span>
+    </div>
+    <div class="modal-divider"><span data-i18n="pro_modal_divider">Already bought? Activate your license</span></div>
+    <div class="modal-activate" id="modalActivate">
+      <label class="pro-license-label" for="licenseKeyInput" data-i18n="pro_license_label">License key</label>
+      <input type="text" id="licenseKeyInput" data-i18n-placeholder="pro_license_ph" placeholder="Paste your Gumroad license key" autocomplete="off" spellcheck="false" />
+      <button type="button" class="btn-primary" id="btnActivate" data-i18n="pro_btn_activate">Activate license</button>
+    </div>
+    <div class="modal-active" id="modalActive" hidden>
+      <p data-i18n="pro_active_heading">Pro is active on this browser.</p>
+      <p class="small" id="modalActiveKey"></p>
+      <button type="button" class="btn-ghost" id="btnDeactivate" data-i18n="pro_btn_deactivate">Deactivate this browser</button>
+    </div>
+    <p class="license-status" id="licenseStatus" role="status" aria-live="polite"></p>
+  </div>
+</div>
 </main>
 
 <footer class="site-footer">
@@ -485,6 +588,7 @@
       </div>
       <div class="footer-links">
         <a href="#tool" data-i18n="nav_cta">Create a document</a>
+        <a href="#guides">Guides</a>
         <a href="faq.html" data-i18n="nav_faq">FAQ</a>
         <a href="about.html" data-i18n="nav_about">About</a>
         <a href="privacy.html" data-i18n="nav_privacy">Privacy</a>
@@ -492,6 +596,16 @@
       </div>
     </div>
     <p class="footer-note" data-i18n="footer_disclaimer">Tax figures and wording are provided for convenience only and are not tax or legal advice. Verify rates and required fields for your situation.</p>
+  </div>
+  <div class="container footer-network">
+    <span>More free local tools by <a href="https://runlocaltools.com/">RunLocalTools</a>:</span>
+    <a href="https://snipbg.runlocaltools.com/">SnipBG</a>
+    <a href="https://textorbit.runlocaltools.com/">TextOrbit</a>
+    <a href="https://signlane.runlocaltools.com/">SignLane</a>
+    <a href="https://saveimageas.runlocaltools.com/">Save Image As</a>
+    <a href="https://gridtosheet.runlocaltools.com/">GridToSheet</a>
+    <a href="https://waveorbit.runlocaltools.com/">WaveOrbit</a>
+    <a href="https://upscalenest.runlocaltools.com/">UpscaleNest</a>
   </div>
 </footer>
 
@@ -501,5 +615,6 @@
 <script src="assets/vendor/fontkit.umd.min.js"></script>
 <script src="assets/i18n.js"></script>
 <script src="assets/app.js"></script>
+<script src="assets/consent.js" defer></script>
 </body>
 </html>
