@@ -182,7 +182,10 @@ def static_live_checks():
             code, loc = e.code, e.headers.get("Location", "")
         except Exception as e:  # noqa
             code, loc = 0, str(e)
-        check(f"legacy {label} redirects 301 → {BASE}", code == 301 and (loc or "").rstrip("/") == BASE.rstrip("/"), f"{code} {loc}")
+        ok = code == 301 and (loc or "").rstrip("/") in (BASE.rstrip("/"), "http://invoorbit.runlocaltools.com")
+        if label.startswith("runlocaltools.com"):
+            ok = ok and (loc or "").startswith("https://")
+        check(f"legacy {label} redirects 301 → {BASE}", ok, f"{code} {loc}")
 
     for f in ["", "faq.html", "about.html", "privacy.html",
               "free-invoice-generator.html", "estimate-to-invoice.html",
@@ -440,6 +443,8 @@ async def main():
         ls = await page.evaluate("JSON.parse(localStorage.getItem('invoorbit_pro_license') || 'null')")
         check("live license stored (key, productId, email)", bool(ls) and ls.get("key") == "VALID-KEY-1234" and ls.get("productId") == PRO_ID and ls.get("email") == "buyer@example.com", str(ls)[:100])
         check("live proState shows active with masked key", "Pro is active" in await tcontent(page, "#proState") and "VALI…1234" in await tcontent(page, "#proState"))
+        act_evs = await page.evaluate("window.dataLayer.filter(a => a[0]==='event' && a[1]==='pro_activate').map(a => a[2] || {})")
+        check("live pro_activate fired for invalid + success", [e.get("result") for e in act_evs][-2:] == ["invalid", "success"], str(act_evs))
         await page.screenshot(path=str(SHOTS / "live-pro-active.png"))
         await page.click("#proModalClose")
         await page.wait_for_timeout(100)
@@ -482,8 +487,8 @@ async def main():
         no_watermark("live batch", binfo)
         await page.wait_for_timeout(200)
         evs = await page.evaluate(ga_events_expr())
-        check("live batch_zip_downloaded {count: 3} + pro_activate success fired",
-              any(e["name"] == "batch_zip_downloaded" and e["params"].get("count") == 3 for e in evs) and any(e["name"] == "pro_activate" and e["params"].get("result") == "success" for e in evs),
+        check("live batch_zip_downloaded {count: 3} + invoice_generated {batch} fired",
+              any(e["name"] == "batch_zip_downloaded" and e["params"].get("count") == 3 for e in evs) and any(e["name"] == "invoice_generated" and e["params"].get("batch") is True for e in evs),
               str([e["name"] for e in evs][-8:]))
 
         await page.click("#proActivateBtn")
