@@ -487,7 +487,8 @@ async def main():
         names_conv = [e["name"] for e in evs_conv]
         check("quote_converted event fired by quote → invoice", "quote_converted" in names_conv, str(names_conv))
         qc_ev = [e for e in evs_conv if e["name"] == "quote_converted"][0]["params"]
-        check("quote_converted carries preset + number", "preset" in qc_ev and str(qc_ev.get("number", "")).startswith("INV-"), str(qc_ev))
+        check("quote_converted carries preset + has_number, never the document number itself",
+              "preset" in qc_ev and qc_ev.get("has_number") is True and "number" not in qc_ev, str(qc_ev))
 
         await page.click('.doc-type-btn[data-doctype="receipt"]')
         prev = await tcontent(page, "#docPreview")
@@ -510,6 +511,10 @@ async def main():
         st = await page.evaluate("window.__invoorbit.getState()")
         check("convert invoice → receipt: number RC-2026-0002 and ref INV-2026-0002",
               st["docType"] == "receipt" and st["meta"]["number"] == "RC-2026-0002" and st["meta"]["ref"] == "INV-2026-0002")
+        evs_rcpt = await page.evaluate(ga_events_expr())
+        rc_ev = [e for e in evs_rcpt if e["name"] == "receipt_created"][0]["params"]
+        check("receipt_created carries preset + has_number, never the document number itself",
+              "preset" in rc_ev and rc_ev.get("has_number") is True and "number" not in rc_ev, str(rc_ev))
 
         # ------------------------------------------------------------------
         # 5. Country presets & 5 languages

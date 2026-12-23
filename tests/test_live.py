@@ -326,6 +326,9 @@ async def main():
         names = [e["name"] for e in evs]
         check("live GA: pdf_downloaded + invoice_generated + quote_converted fired",
               "pdf_downloaded" in names and "invoice_generated" in names and "quote_converted" in names, str(names))
+        qc_params = [e for e in evs if e["name"] == "quote_converted"][0]["params"]
+        check("live GA: quote_converted sends has_number only, never the document number",
+              "number" not in qc_params and qc_params.get("has_number") is True, str(qc_params))
 
         # EU reverse charge PDF
         await page.select_option("#presetSelect", "eu")

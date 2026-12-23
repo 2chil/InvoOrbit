@@ -1223,7 +1223,7 @@
     syncForm();
     renderPreview();
     toast(L('toast_quote_converted'));
-    track('quote_converted', { preset: S.preset, pro: !!pro.active, number: S.meta.number });
+    track('quote_converted', { preset: S.preset, pro: !!pro.active, has_number: !!S.meta.number });
   }
 
   function convertInvoiceToReceipt() {
@@ -1237,7 +1237,7 @@
     syncForm();
     renderPreview();
     toast(L('toast_receipt_created'));
-    track('receipt_created', { preset: S.preset, pro: !!pro.active, number: S.meta.number });
+    track('receipt_created', { preset: S.preset, pro: !!pro.active, has_number: !!S.meta.number });
   }
 
   function loadSample() {

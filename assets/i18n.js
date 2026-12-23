@@ -70,7 +70,7 @@ window.I18N = {
     pro_modal_li1: 'Batch invoices — one PDF per client in a single ZIP download',
     pro_modal_li2: 'Unlimited saved clients in the local address book (free: 1)',
     pro_modal_li3: 'Unlimited recurring templates for monthly retainers (free: 1)',
-    pro_modal_buy_note: 'Secure checkout on Gumroad · card, PayPal & local methods',
+    pro_modal_buy_note: 'One-time $9, no subscription. Opens Gumroad checkout in a new tab — your key appears on the receipt and by email; your invoices, client names and amounts are never sent.',
     pro_modal_divider: 'Already bought? Activate your license',
     pro_license_label: 'License key',
     pro_license_ph: 'Paste your Gumroad license key',
@@ -120,7 +120,16 @@ window.I18N = {
     pro_verifying: 'Verifying your license with Gumroad…',
     client_name_required: 'Enter a client name first.',
     templates_load_aria: 'Load template {name}',
-    templates_delete_aria: 'Delete template {name}'
+    templates_delete_aria: 'Delete template {name}',
+    hero_cta_primary: 'Create a document — free', hero_cta_secondary: 'See Pro — $9',
+    hero_answer: '<strong>Free plan:</strong> unlimited invoices, quotes, receipts and POs with vector PDF export — no account, no watermark. <strong>Pro is $9 once</strong> (not a subscription): batch invoices (one PDF per client, ZIP download), unlimited saved clients and recurring templates (free: 1 each).',
+    pro_cmp_title: 'Free vs Pro at a glance', pro_cmp_head: 'What you get', pro_cmp_free: 'Free', pro_cmp_pro: 'Pro — $9 once',
+    pro_cmp_r1: 'Invoices, quotes, receipts & POs + vector PDF', pro_cmp_r1f: 'Unlimited · no account · no watermark', pro_cmp_r1p: 'Same — stays free',
+    pro_cmp_r2: 'Batch invoices (one PDF per client, one ZIP)', pro_cmp_r2f: 'Not included', pro_cmp_r2p: 'Included',
+    pro_cmp_r3: 'Saved clients in the local address book', pro_cmp_r3f: '1 saved client', pro_cmp_r3p: 'Unlimited',
+    pro_cmp_r4: 'Recurring templates', pro_cmp_r4f: '1 template', pro_cmp_r4p: 'Unlimited',
+    pro_cmp_r5: 'Account / sign-up', pro_cmp_r5f: 'Not needed', pro_cmp_r5p: 'Not needed — license key only',
+    pro_cmp_r6: 'Price', pro_cmp_r6f: 'Free forever', pro_cmp_r6p: '$9 one time · no subscription'
   },
   ko: {
     lang_name: '한국어',
@@ -191,7 +200,7 @@ window.I18N = {
     pro_modal_li1: '일괄 인보이스 — 고객별 PDF를 하나의 ZIP으로',
     pro_modal_li2: '로컬 주소록에 고객 무제한 저장 (무료: 1명)',
     pro_modal_li3: '매달 반복 청구용 템플릿 무제한 저장 (무료: 1개)',
-    pro_modal_buy_note: 'Gumroad에서 안전하게 결제 · 카드, PayPal 및 현지 결제 수단',
+    pro_modal_buy_note: '$9 1회 결제, 구독 없음. 새 탭에서 Gumroad 결제가 열리며 키는 영수증과 이메일로 전달됩니다. 인보이스·고객명·금액은 어디에도 전송되지 않습니다.',
     pro_modal_divider: '이미 구매하셨나요? 라이선스 활성화',
     pro_license_label: '라이선스 키',
     pro_license_ph: 'Gumroad 라이선스 키를 붙여넣으세요',
@@ -241,7 +250,16 @@ window.I18N = {
     pro_verifying: 'Gumroad에서 라이선스를 확인하는 중…',
     client_name_required: '먼저 고객명을 입력해 주세요.',
     templates_load_aria: '템플릿 {name} 불러오기',
-    templates_delete_aria: '템플릿 {name} 삭제'
+    templates_delete_aria: '템플릿 {name} 삭제',
+    hero_cta_primary: '문서 만들기 — 무료', hero_cta_secondary: 'Pro 보기 — $9',
+    hero_answer: '<strong>무료 플랜:</strong> 인보이스·견적서·영수증·발주서를 벡터 PDF로 무제한 — 계정·워터마크 없음. <strong>Pro는 $9 1회</strong>(구독 아님): 고객별 PDF를 ZIP 하나로 묶는 일괄 인보이스, 저장 고객·반복 템플릿 무제한(무료: 각 1개).',
+    pro_cmp_title: '무료 vs Pro 한눈에 보기', pro_cmp_head: '제공 내용', pro_cmp_free: '무료', pro_cmp_pro: 'Pro — $9 1회',
+    pro_cmp_r1: '인보이스·견적서·영수증·발주서 + 벡터 PDF', pro_cmp_r1f: '무제한 · 계정 없음 · 워터마크 없음', pro_cmp_r1p: '동일 — 계속 무료',
+    pro_cmp_r2: '일괄 인보이스(고객별 PDF, ZIP 하나)', pro_cmp_r2f: '미포함', pro_cmp_r2p: '포함',
+    pro_cmp_r3: '로컬 주소록에 고객 저장', pro_cmp_r3f: '고객 1명', pro_cmp_r3p: '무제한',
+    pro_cmp_r4: '반복 템플릿', pro_cmp_r4f: '템플릿 1개', pro_cmp_r4p: '무제한',
+    pro_cmp_r5: '계정 / 가입', pro_cmp_r5f: '필요 없음', pro_cmp_r5p: '필요 없음 — 라이선스 키만',
+    pro_cmp_r6: '가격', pro_cmp_r6f: '영구 무료', pro_cmp_r6p: '$9 1회 · 구독 없음'
   },
   ja: {
     lang_name: '日本語',
@@ -312,7 +330,7 @@ window.I18N = {
     pro_modal_li1: '一括請求書 — 顧客ごとのPDFを1つのZIPで',
     pro_modal_li2: 'ローカルアドレス帳に顧客を無制限保存（無料：1件）',
     pro_modal_li3: '毎月の請求用テンプレートを無制限保存（無料：1件）',
-    pro_modal_buy_note: 'Gumroadで安全に決済 · カード、PayPal、各国の決済方法',
+    pro_modal_buy_note: '$9 の買い切り（サブスクなし）。新しいタブで Gumroad の決済が開き、キーは領収書とメールで届きます。請求書・顧客名・金額はどこにも送信されません。',
     pro_modal_divider: '購入済みの方はこちら — ライセンスを有効化',
     pro_license_label: 'ライセンスキー',
     pro_license_ph: 'Gumroadのライセンスキーを貼り付け',
@@ -362,7 +380,16 @@ window.I18N = {
     pro_verifying: 'Gumroadでライセンスを確認中…',
     client_name_required: '先に顧客名を入力してください。',
     templates_load_aria: 'テンプレート {name} を読み込む',
-    templates_delete_aria: 'テンプレート {name} を削除'
+    templates_delete_aria: 'テンプレート {name} を削除',
+    hero_cta_primary: '書類を作成 — 無料', hero_cta_secondary: 'Pro を見る — $9',
+    hero_answer: '<strong>無料プラン：</strong>請求書・見積書・領収書・注文書をベクターPDFで無制限 — アカウント不要、透かしなし。<strong>Pro は $9 の買い切り</strong>（サブスクではありません）：顧客ごとのPDFをZIPでまとめる一括請求書、顧客・テンプレートの無制限保存（無料：各1件）。',
+    pro_cmp_title: '無料 vs Pro 早見表', pro_cmp_head: '内容', pro_cmp_free: '無料', pro_cmp_pro: 'Pro — $9 買い切り',
+    pro_cmp_r1: '請求書・見積書・領収書・注文書 + ベクターPDF', pro_cmp_r1f: '無制限 · アカウント不要 · 透かしなし', pro_cmp_r1p: '同じ — 無料のまま',
+    pro_cmp_r2: '一括請求書（顧客ごとにPDF、ZIP1つ）', pro_cmp_r2f: '含まれない', pro_cmp_r2p: '含まれる',
+    pro_cmp_r3: 'ローカルアドレス帳への顧客保存', pro_cmp_r3f: '顧客1件', pro_cmp_r3p: '無制限',
+    pro_cmp_r4: '繰り返しテンプレート', pro_cmp_r4f: 'テンプレート1件', pro_cmp_r4p: '無制限',
+    pro_cmp_r5: 'アカウント / 登録', pro_cmp_r5f: '不要', pro_cmp_r5p: '不要 — ライセンスキーのみ',
+    pro_cmp_r6: '価格', pro_cmp_r6f: 'ずっと無料', pro_cmp_r6p: '$9 買い切り · サブスクなし'
   },
   es: {
     lang_name: 'Español',
@@ -433,7 +460,7 @@ window.I18N = {
     pro_modal_li1: 'Facturas por lotes: un PDF por cliente en un solo ZIP',
     pro_modal_li2: 'Clientes guardados ilimitados en la agenda local (gratis: 1)',
     pro_modal_li3: 'Plantillas recurrentes ilimitadas para cuotas mensuales (gratis: 1)',
-    pro_modal_buy_note: 'Pago seguro en Gumroad · tarjeta, PayPal y métodos locales',
+    pro_modal_buy_note: 'Pago único de $9, sin suscripción. Abre el pago de Gumroad en una pestaña nueva: tu clave aparece en el recibo y por correo; tus facturas, nombres de clientes e importes nunca se envían.',
     pro_modal_divider: '¿Ya lo compraste? Activa tu licencia',
     pro_license_label: 'Clave de licencia',
     pro_license_ph: 'Pega tu clave de licencia de Gumroad',
@@ -483,7 +510,16 @@ window.I18N = {
     pro_verifying: 'Verificando tu licencia con Gumroad…',
     client_name_required: 'Escribe primero un nombre de cliente.',
     templates_load_aria: 'Cargar plantilla {name}',
-    templates_delete_aria: 'Eliminar plantilla {name}'
+    templates_delete_aria: 'Eliminar plantilla {name}',
+    hero_cta_primary: 'Crear un documento — gratis', hero_cta_secondary: 'Ver Pro — $9',
+    hero_answer: '<strong>Plan gratuito:</strong> facturas, presupuestos, recibos y órdenes de compra ilimitados con PDF vectorial — sin cuenta y sin marca de agua. <strong>Pro cuesta $9 una vez</strong> (no es suscripción): facturas por lotes (un PDF por cliente, descarga ZIP), clientes guardados y plantillas recurrentes ilimitados (gratis: 1 de cada).',
+    pro_cmp_title: 'Gratis vs Pro de un vistazo', pro_cmp_head: 'Qué incluye', pro_cmp_free: 'Gratis', pro_cmp_pro: 'Pro — $9 una vez',
+    pro_cmp_r1: 'Facturas, presupuestos, recibos y órdenes de compra + PDF vectorial', pro_cmp_r1f: 'Ilimitado · sin cuenta · sin marca de agua', pro_cmp_r1p: 'Igual — sigue gratis',
+    pro_cmp_r2: 'Facturas por lotes (un PDF por cliente, un ZIP)', pro_cmp_r2f: 'No incluido', pro_cmp_r2p: 'Incluido',
+    pro_cmp_r3: 'Clientes guardados en la agenda local', pro_cmp_r3f: '1 cliente guardado', pro_cmp_r3p: 'Ilimitados',
+    pro_cmp_r4: 'Plantillas recurrentes', pro_cmp_r4f: '1 plantilla', pro_cmp_r4p: 'Ilimitadas',
+    pro_cmp_r5: 'Cuenta / registro', pro_cmp_r5f: 'No hace falta', pro_cmp_r5p: 'No hace falta — solo clave de licencia',
+    pro_cmp_r6: 'Precio', pro_cmp_r6f: 'Gratis para siempre', pro_cmp_r6p: '$9 pago único · sin suscripción'
   },
   de: {
     lang_name: 'Deutsch',
@@ -554,7 +590,7 @@ window.I18N = {
     pro_modal_li1: 'Sammelrechnungen — ein PDF pro Kunde in einem ZIP-Download',
     pro_modal_li2: 'Unbegrenzt gespeicherte Kunden im lokalen Adressbuch (kostenlos: 1)',
     pro_modal_li3: 'Unbegrenzt wiederkehrende Vorlagen für monatliche Abrechnung (kostenlos: 1)',
-    pro_modal_buy_note: 'Sicherer Checkout auf Gumroad · Karte, PayPal & lokale Methoden',
+    pro_modal_buy_note: 'Einmalig $9, kein Abo. Öffnet die Gumroad-Kasse in einem neuen Tab — dein Schlüssel erscheint auf der Quittung und per E-Mail; deine Rechnungen, Kundennamen und Beträge werden nie gesendet.',
     pro_modal_divider: 'Schon gekauft? Aktiviere deine Lizenz',
     pro_license_label: 'Lizenzschlüssel',
     pro_license_ph: 'Gumroad-Lizenzschlüssel einfügen',
@@ -604,6 +640,15 @@ window.I18N = {
     pro_verifying: 'Lizenz wird mit Gumroad geprüft…',
     client_name_required: 'Bitte zuerst einen Kundennamen eingeben.',
     templates_load_aria: 'Vorlage {name} laden',
-    templates_delete_aria: 'Vorlage {name} löschen'
+    templates_delete_aria: 'Vorlage {name} löschen',
+    hero_cta_primary: 'Dokument erstellen — kostenlos', hero_cta_secondary: 'Pro ansehen — $9',
+    hero_answer: '<strong>Kostenloser Plan:</strong> unbegrenzt Rechnungen, Angebote, Quittungen und Bestellungen mit Vektor-PDF — kein Konto, kein Wasserzeichen. <strong>Pro kostet einmalig $9</strong> (kein Abo): Sammelrechnungen (ein PDF pro Kunde, ZIP-Download), unbegrenzt gespeicherte Kunden und wiederkehrende Vorlagen (kostenlos: je 1).',
+    pro_cmp_title: 'Kostenlos vs. Pro auf einen Blick', pro_cmp_head: 'Was du bekommst', pro_cmp_free: 'Kostenlos', pro_cmp_pro: 'Pro — einmalig $9',
+    pro_cmp_r1: 'Rechnungen, Angebote, Quittungen & Bestellungen + Vektor-PDF', pro_cmp_r1f: 'Unbegrenzt · kein Konto · kein Wasserzeichen', pro_cmp_r1p: 'Gleich — bleibt kostenlos',
+    pro_cmp_r2: 'Sammelrechnungen (ein PDF pro Kunde, ein ZIP)', pro_cmp_r2f: 'Nicht enthalten', pro_cmp_r2p: 'Enthalten',
+    pro_cmp_r3: 'Gespeicherte Kunden im lokalen Adressbuch', pro_cmp_r3f: '1 gespeicherter Kunde', pro_cmp_r3p: 'Unbegrenzt',
+    pro_cmp_r4: 'Wiederkehrende Vorlagen', pro_cmp_r4f: '1 Vorlage', pro_cmp_r4p: 'Unbegrenzt',
+    pro_cmp_r5: 'Konto / Anmeldung', pro_cmp_r5f: 'Nicht nötig', pro_cmp_r5p: 'Nicht nötig — nur Lizenzschlüssel',
+    pro_cmp_r6: 'Preis', pro_cmp_r6f: 'Für immer kostenlos', pro_cmp_r6p: '$9 einmalig · kein Abo'
   }
 };
