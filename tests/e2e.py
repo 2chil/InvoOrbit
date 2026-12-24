@@ -273,7 +273,7 @@ def static_checks(base):
         lt = [x.get("@type") for x in ld]
         faqx = [x for x in ld if x.get("@type") == "FAQPage"]
         ok = ("WebPage" in lt and "BreadcrumbList" in lt and "FAQPage" in lt and "SoftwareApplication" in lt
-              and faqx and len(faqx[0]["mainEntity"]) >= 5 and f"<title>" in h and "index.html#tool" in h)
+              and faqx and len(faqx[0]["mainEntity"]) >= 5 and f"<title>" in h and "/#tool" in h)
         check(f"{name}: WebPage/BreadcrumbList/FAQPage(≥5)/SoftwareApplication + CTA", ok, str(lt))
         check(f"{name}: breadcrumb + crumb text {crumb!r}", crumb in h)
 
