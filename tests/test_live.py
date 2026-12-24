@@ -3,7 +3,7 @@
 
 Runs the real UI against https://invoorbit.runlocaltools.com/ in headless Chromium:
   * legacy redirects (runlocaltools.com/InvoOrbit/ and 2chil.github.io/InvoOrbit/) → 301 https://invoorbit.runlocaltools.com/
-  * static pages / robots / sitemap (8 URLs) / JSON-LD / 404 / long-tail pages
+  * static pages / robots / sitemap (9 URLs) / JSON-LD / 404 / long-tail pages
   * Consent Mode v2 dataLayer, cookie banner (Decline/Accept), footer Cookie settings
   * initial English invoice preview + live totals edit, quote → invoice conversion, EU reverse charge
   * Korean / Japanese / English PDF downloads re-parsed with PyMuPDF (text, Korean/Japanese,
@@ -189,7 +189,7 @@ def static_live_checks():
 
     for f in ["", "faq.html", "about.html", "privacy.html",
               "free-invoice-generator.html", "estimate-to-invoice.html",
-              "korean-invoice-generator.html", "japanese-invoice-generator.html",
+              "korean-invoice-generator.html", "japanese-invoice-generator.html", "invoice-simple-alternative.html",
               "robots.txt", "sitemap.xml", "CNAME",
               "THIRD_PARTY_LICENSES.md", "README.md", "assets/app.js", "assets/i18n.js", "assets/consent.js",
               "assets/style.css", "assets/favicon.svg", "assets/og-image.png",
@@ -224,8 +224,9 @@ def static_live_checks():
     locs = [e.text for e in sm.findall(".//s:loc", ns)]
     expected = [BASE, BASE + "free-invoice-generator.html", BASE + "estimate-to-invoice.html",
                 BASE + "korean-invoice-generator.html", BASE + "japanese-invoice-generator.html",
+                BASE + "invoice-simple-alternative.html",
                 BASE + "faq.html", BASE + "about.html", BASE + "privacy.html"]
-    check("live sitemap lists the 8 custom-domain URLs", locs == expected, str(locs))
+    check("live sitemap lists the 9 custom-domain URLs", locs == expected, str(locs))
     _, rb = http_get(BASE + "robots.txt")
     check("live robots.txt sitemap URL", f"Sitemap: {BASE}sitemap.xml" in rb.decode("utf-8"))
     _, faq_b = http_get(BASE + "faq.html")

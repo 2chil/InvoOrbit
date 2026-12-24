@@ -193,7 +193,7 @@ def http_get(url):
 def static_checks(base):
     files = ["index.html", "faq.html", "about.html", "privacy.html", "404.html",
              "free-invoice-generator.html", "estimate-to-invoice.html",
-             "korean-invoice-generator.html", "japanese-invoice-generator.html",
+             "korean-invoice-generator.html", "japanese-invoice-generator.html", "invoice-simple-alternative.html",
              "robots.txt", "sitemap.xml", "CNAME",
              "THIRD_PARTY_LICENSES.md", "README.md", ".nojekyll",
              "assets/app.js", "assets/i18n.js", "assets/style.css", "assets/consent.js",
@@ -226,12 +226,12 @@ def static_checks(base):
                   'id="btnActivate"', 'id="btnDeactivate"', 'id="saveClientBtn"', 'id="clientChips"',
                   'id="saveTemplateBtn"', 'id="templateChips"', 'id="batchNames"', 'id="batchZipBtn"', 'id="proState"']:
         check(f"index has {token}", token in idx)
-    check("index links the 4 long-tail guides", all(f'href="{g}"' in idx for g in ["free-invoice-generator.html", "estimate-to-invoice.html", "korean-invoice-generator.html", "japanese-invoice-generator.html"]))
+    check("index links the 5 long-tail guides", all(f'href="{g}"' in idx for g in ["free-invoice-generator.html", "estimate-to-invoice.html", "korean-invoice-generator.html", "japanese-invoice-generator.html", "invoice-simple-alternative.html"]))
 
     # --- GA4 + Consent Mode v2 + consent banner on every HTML page ---
     pages = {"index.html": idx}
     for name in ["faq.html", "about.html", "privacy.html", "free-invoice-generator.html", "estimate-to-invoice.html",
-                 "korean-invoice-generator.html", "japanese-invoice-generator.html", "404.html"]:
+                 "korean-invoice-generator.html", "japanese-invoice-generator.html", "invoice-simple-alternative.html", "404.html"]:
         pages[name] = texts[name].decode("utf-8")
     siblings = ["https://snipbg.runlocaltools.com/", "https://textorbit.runlocaltools.com/", "https://signlane.runlocaltools.com/",
                 "https://saveimageas.runlocaltools.com/", "https://gridtosheet.runlocaltools.com/",
@@ -243,7 +243,7 @@ def static_checks(base):
               and all(s in h for s in siblings))
         check(f"{name}: GA4 + Consent Mode v2 default denied + consent.js + RunLocalTools hub + 7 sibling links", ok)
     for name in ["faq.html", "about.html", "privacy.html", "free-invoice-generator.html", "estimate-to-invoice.html",
-                 "korean-invoice-generator.html", "japanese-invoice-generator.html"]:
+                 "korean-invoice-generator.html", "japanese-invoice-generator.html", "invoice-simple-alternative.html"]:
         check(f"{name}: canonical under new subdomain", f'<link rel="canonical" href="{CANONICAL}{name}"' in pages[name])
 
     faq_html = texts["faq.html"].decode("utf-8")
@@ -265,7 +265,8 @@ def static_checks(base):
 
     # --- long-tail pages ---
     for name, crumb in [("free-invoice-generator.html", "Free invoice generator"), ("estimate-to-invoice.html", "Estimate to invoice"),
-                        ("korean-invoice-generator.html", "Korean invoice generator"), ("japanese-invoice-generator.html", "Japanese invoice generator")]:
+                        ("korean-invoice-generator.html", "Korean invoice generator"), ("japanese-invoice-generator.html", "Japanese invoice generator"),
+                        ("invoice-simple-alternative.html", "Invoice Simple alternative")]:
         h = pages[name]
         blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', h, re.S)
         ld = json.loads(blocks[0])["@graph"] if blocks else []
@@ -282,10 +283,10 @@ def static_checks(base):
     sm = ET.fromstring(texts["sitemap.xml"])
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     locs = [e.text for e in sm.findall(".//s:loc", ns)]
-    check("sitemap has 8 URLs under canonical base", len(locs) == 8 and all(u.startswith(CANONICAL) for u in locs), str(locs))
-    check("sitemap includes the 4 long-tail pages", all(CANONICAL + p in locs for p in ["free-invoice-generator.html", "estimate-to-invoice.html", "korean-invoice-generator.html", "japanese-invoice-generator.html"]))
+    check("sitemap has 9 URLs under canonical base", len(locs) == 9 and all(u.startswith(CANONICAL) for u in locs), str(locs))
+    check("sitemap includes the 5 long-tail pages", all(CANONICAL + p in locs for p in ["free-invoice-generator.html", "estimate-to-invoice.html", "korean-invoice-generator.html", "japanese-invoice-generator.html", "invoice-simple-alternative.html"]))
     lastmods = [e.text for e in sm.findall(".//s:lastmod", ns)]
-    check("sitemap lastmod is 2026-12-23", set(lastmods) == {"2026-12-23"}, str(set(lastmods)))
+    check("sitemap lastmod is 2026-12-23 (new page 2026-12-24)", set(lastmods) == {"2026-12-23", "2026-12-24"}, str(set(lastmods)))
     check("robots.txt points to sitemap", f"Sitemap: {CANONICAL}sitemap.xml" in texts["robots.txt"].decode("utf-8"))
 
     lic = texts["THIRD_PARTY_LICENSES.md"].decode("utf-8")

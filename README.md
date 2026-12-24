@@ -43,7 +43,7 @@ index.html                  Main app + landing page (5 languages)
 faq.html / about.html / privacy.html / 404.html
 free-invoice-generator.html / estimate-to-invoice.html
 korean-invoice-generator.html / japanese-invoice-generator.html
-robots.txt / sitemap.xml (8 URLs) / .nojekyll / CNAME
+robots.txt / sitemap.xml (9 URLs) / .nojekyll / CNAME
 THIRD_PARTY_LICENSES.md
 assets/app.js               App logic: state, calculations, preview, PDF, JSON backup, Pro/Gumroad, clients, templates, batch ZIP, GA events
 assets/consent.js           Cookie consent banner (Consent Mode v2)
