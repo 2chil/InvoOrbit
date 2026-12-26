@@ -198,6 +198,12 @@ section[id] { scroll-margin-top: 78px; }
 .form-panel { padding: 6px 18px 20px; border-right: 1px solid var(--border); min-width: 0; }
 
 .panel-block { padding: 14px 0 6px; border-bottom: 1px dashed var(--border); }
+/* ---------- In-tool Pro CTA ---------- */
+.pro-inline-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 12px; padding: 12px 14px; border: 1px solid rgba(245, 158, 11, 0.32); border-radius: 14px; background: rgba(245, 158, 11, 0.08); }
+.pro-inline-cta span { display: block; color: var(--text-2); font-size: 0.86rem; }
+.pro-inline-cta strong { color: var(--text); }
+.pro-inline-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pro-inline-actions a { text-decoration: none; }
 .panel-block:last-child { border-bottom: 0; }
 .panel-block h2 { font-size: 0.98rem; margin: 0 0 10px; letter-spacing: -0.01em; }
 .block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
